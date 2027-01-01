@@ -1,0 +1,13 @@
+{
+  "name": "equipe-service",
+  "version": "1.0.0",
+  "description": "Equipe-service, microservice autonome port 3002 : équipes et joueurs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
