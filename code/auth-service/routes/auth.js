@@ -18,6 +18,10 @@ router.post('/register', async (req, res) => {
   if (![nom, email, motDePasse].every(champ => typeof champ === 'string' && champ.trim())) {
     return res.status(400).json({ erreur: 'nom, email et motDePasse sont obligatoires' });
   }
+  // La forme attendue : du texte, un @, du texte, un point, du texte. Sans espace.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return res.status(400).json({ erreur: 'email doit être comme nom@academie.ma' });
+  }
   if (!ROLES.includes(role)) {
     return res.status(400).json({ erreur: 'role doit être admin ou joueur' });
   }

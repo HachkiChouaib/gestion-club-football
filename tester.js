@@ -30,6 +30,7 @@ function verifie(titre, condition) {
   verifie('le mot de passe n\'est jamais renvoyé', !('motDePasse' in compte));
   await appel('email déjà utilisé', 409, 'POST', AUTH + '/register', { corps: { nom: 'Test', email: email.toUpperCase(), motDePasse: 'x', role: 'joueur' } });
   await appel('champ manquant', 400, 'POST', AUTH + '/register', { corps: { nom: 'Test' } });
+  await appel('email invalide', 400, 'POST', AUTH + '/register', { corps: { nom: 'Test', email: 'abc', motDePasse: 'x', role: 'joueur' } });
   await appel('rôle inconnu', 400, 'POST', AUTH + '/register', { corps: { nom: 'T', email: 'z@z.ma', motDePasse: 'x', role: 'chef' } });
   await appel('mauvais mot de passe', 401, 'POST', AUTH + '/login', { corps: { email, motDePasse: 'faux' } });
   const admin = (await appel('connexion admin', 200, 'POST', AUTH + '/login', { corps: { email: 'admin@academie.ma', motDePasse: 'admin123' } })).token;
