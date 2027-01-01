@@ -32,8 +32,6 @@ node code/equipe-service/server.js
 node code/paiement-service/server.js
 ```
 
-Dans VS Code, **Ctrl + Maj + B** lance les 3 services d'un coup, chacun dans son terminal.
-
 ## Comptes de démonstration
 
 | Email | Mot de passe | Rôle |
