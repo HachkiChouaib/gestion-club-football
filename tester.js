@@ -1,0 +1,77 @@
+// tester.js — teste toutes les routes des 3 services, avec les bons codes HTTP.
+// 1. Démarre les 3 services.  2. Lance : node tester.js
+// Redémarre les services après ce test : il ajoute et supprime des données.
+
+const AUTH = 'http://localhost:3001', EQUIPE = 'http://localhost:3002', PAIEMENT = 'http://localhost:3003';
+let ok = 0, rate = 0;
+
+// appel : envoie une requête et vérifie le code de statut attendu.
+async function appel(titre, attendu, methode, url, { token, corps } = {}) {
+  const reponse = await fetch(url, {
+    method: methode,
+    headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    body: corps && JSON.stringify(corps)
+  });
+  const texte = await reponse.text();
+  const bon = reponse.status === attendu;
+  bon ? ok++ : rate++;
+  console.log(`${bon ? 'OK  ' : 'RATÉ'} ${reponse.status} ${methode.padEnd(6)} ${url.replace('http://localhost', '')}  ${titre}${bon ? '' : `  (attendu ${attendu}) ${texte}`}`);
+  return texte ? JSON.parse(texte) : null;
+}
+function verifie(titre, condition) {
+  condition ? ok++ : rate++;
+  console.log(`${condition ? 'OK  ' : 'RATÉ'}            ${titre}`);
+}
+
+(async () => {
+  console.log('\n--- auth-service (3001)');
+  const email = `test${Date.now()}@academie.ma`;
+  const compte = await appel('inscription', 201, 'POST', AUTH + '/register', { corps: { nom: 'Test', email, motDePasse: 'secret123', role: 'joueur' } });
+  verifie('le mot de passe n\'est jamais renvoyé', !('motDePasse' in compte));
+  await appel('email déjà utilisé', 409, 'POST', AUTH + '/register', { corps: { nom: 'Test', email: email.toUpperCase(), motDePasse: 'x', role: 'joueur' } });
+  await appel('champ manquant', 400, 'POST', AUTH + '/register', { corps: { nom: 'Test' } });
+  await appel('rôle inconnu', 400, 'POST', AUTH + '/register', { corps: { nom: 'T', email: 'z@z.ma', motDePasse: 'x', role: 'chef' } });
+  await appel('mauvais mot de passe', 401, 'POST', AUTH + '/login', { corps: { email, motDePasse: 'faux' } });
+  const admin = (await appel('connexion admin', 200, 'POST', AUTH + '/login', { corps: { email: 'admin@academie.ma', motDePasse: 'admin123' } })).token;
+  const joueur = (await appel('connexion joueur', 200, 'POST', AUTH + '/login', { corps: { email: 'karim@academie.ma', motDePasse: 'joueur123' } })).token;
+
+  console.log('\n--- equipe-service (3002)');
+  await appel('sans token', 401, 'GET', EQUIPE + '/joueurs');
+  await appel('token modifié', 401, 'GET', EQUIPE + '/joueurs', { token: joueur.slice(0, -4) + 'aaaa' });
+  await appel('un joueur peut lire', 200, 'GET', EQUIPE + '/joueurs', { token: joueur });
+  const equipe = await appel('créer une équipe', 201, 'POST', EQUIPE + '/equipes', { token: admin, corps: { nom: 'Test U15 ' + Date.now(), categorie: 'U15' } });
+  const j = { nom: 'Amine Skalli', numero: 2, poste: 'Défenseur', anneeNaissance: 2013, equipeId: equipe.id };
+  await appel('un joueur ne peut pas créer', 403, 'POST', EQUIPE + '/joueurs', { token: joueur, corps: j });
+  const cree = await appel('créer un joueur', 201, 'POST', EQUIPE + '/joueurs', { token: admin, corps: j });
+  await appel('numéro déjà pris', 400, 'POST', EQUIPE + '/joueurs', { token: admin, corps: { ...j, nom: 'Autre' } });
+  await appel('trop âgé pour U15', 400, 'POST', EQUIPE + '/joueurs', { token: admin, corps: { ...j, numero: 3, anneeNaissance: 2005 } });
+  const change = await appel('modifier un joueur', 200, 'PUT', `${EQUIPE}/joueurs/${cree.id}`, { token: admin, corps: { ...j, numero: 7 } });
+  verifie('le numéro est bien 7', change.numero === 7 && change.id === cree.id);
+  await appel('équipe pas vide', 409, 'DELETE', `${EQUIPE}/equipes/${equipe.id}`, { token: admin });
+  await appel('supprimer un joueur', 204, 'DELETE', `${EQUIPE}/joueurs/${cree.id}`, { token: admin });
+  await appel('joueur introuvable', 404, 'GET', `${EQUIPE}/joueurs/${cree.id}`, { token: admin });
+  await appel('modifier une équipe', 200, 'PUT', `${EQUIPE}/equipes/${equipe.id}`, { token: admin, corps: { nom: equipe.nom, categorie: 'U17' } });
+  await appel('supprimer une équipe', 204, 'DELETE', `${EQUIPE}/equipes/${equipe.id}`, { token: admin });
+  await appel('liste des équipes', 200, 'GET', EQUIPE + '/equipes', { token: joueur });
+
+  console.log('\n--- paiement-service (3003)');
+  await appel('sans token', 401, 'GET', PAIEMENT + '/paiements/mes-paiements');
+  const miens = await appel('mes paiements', 200, 'GET', PAIEMENT + '/paiements/mes-paiements', { token: joueur });
+  verifie('le joueur voit seulement les siens', miens.length > 0 && miens.every(p => p.joueurId === 2));
+  await appel('un joueur ne voit pas tout', 403, 'GET', PAIEMENT + '/paiements', { token: joueur });
+  await appel('l\'admin voit tout', 200, 'GET', PAIEMENT + '/paiements', { token: admin });
+  await appel('un joueur ne peut pas créer', 403, 'POST', PAIEMENT + '/paiements', { token: joueur, corps: { joueurId: 2, mois: '2027-02', montant: 1000 } });
+  const p = await appel('créer une cotisation', 201, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
+  await appel('même mois deux fois', 409, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
+  await appel('mois faux', 400, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: 2, mois: '2027-13', montant: 800 } });
+  await appel('un joueur ne peut pas marquer payé', 403, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: joueur });
+  const paye = await appel('marquer payé', 200, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: admin });
+  verifie('statut payé avec une date', paye.statut === 'payé' && Boolean(paye.datePaiement));
+  await appel('déjà payé', 409, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: admin });
+
+  console.log(`\n${ok} réussis, ${rate} ratés`);
+  process.exit(rate ? 1 : 0);
+})().catch(err => {
+  console.error('\nUn service ne répond pas. Démarre les 3 services, puis relance.', err.cause?.code || err.message);
+  process.exit(1);
+});
