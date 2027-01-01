@@ -1,0 +1,378 @@
+{
+  "info": {
+    "name": "Académie FC Lions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenJoueur",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. auth-service (3001)",
+      "item": [
+        {
+          "name": "Inscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3001/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Omar Tazi\",\n  \"email\": \"omar@academie.ma\",\n  \"motDePasse\": \"secret123\",\n  \"role\": \"joueur\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Connexion admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3001/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@academie.ma\",\n  \"motDePasse\": \"admin123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion joueur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3001/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"karim@academie.ma\",\n  \"motDePasse\": \"joueur123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenJoueur', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. equipe-service (3002)",
+      "item": [
+        {
+          "name": "Sans token : 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "http://localhost:3002/joueurs"
+          }
+        },
+        {
+          "name": "Liste des joueurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3002/joueurs"
+          }
+        },
+        {
+          "name": "Un joueur crée : 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3002/joueurs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin ajoute un joueur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3002/joueurs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin modifie le joueur 5",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3002/joueurs/5",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 8,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin supprime le joueur 5",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3002/joueurs/5"
+          }
+        },
+        {
+          "name": "Trop âgé pour U17 : 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3002/joueurs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Liste des équipes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3002/equipes"
+          }
+        },
+        {
+          "name": "Une équipe et ses joueurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3002/equipes/1"
+          }
+        },
+        {
+          "name": "Admin ajoute une équipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3002/equipes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Académie U15\",\n  \"categorie\": \"U15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin modifie l'équipe 4",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3002/equipes/4",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Académie U15 B\",\n  \"categorie\": \"U15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin supprime l'équipe 4",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3002/equipes/4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. paiement-service (3003)",
+      "item": [
+        {
+          "name": "Mes paiements (joueur)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3003/paiements/mes-paiements"
+          }
+        },
+        {
+          "name": "Un joueur demande tout : 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3003/paiements"
+          }
+        },
+        {
+          "name": "Tous les paiements (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3003/paiements"
+          }
+        },
+        {
+          "name": "Admin crée une cotisation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3003/paiements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"joueurId\": 2,\n  \"mois\": \"2027-02\",\n  \"montant\": 1000\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin marque payé",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3003/paiements/2/payer"
+          }
+        }
+      ]
+    }
+  ]
+}
