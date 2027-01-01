@@ -16,6 +16,7 @@ code/
   equipe-service/      équipes et joueurs (3002)
   paiement-service/    cotisations (3003)
 docker-compose.yml     lance les 3 services avec Docker
+k8s/                   lance les 3 services avec Kubernetes
 tester.js              teste les 3 services
 vercel.json            configuration de la version en ligne
 academie.postman_collection.json
@@ -69,6 +70,33 @@ docker compose down
 ```
 
 Les ports sont les mêmes : il faut arrêter les services lancés avec `node` avant.
+
+## Lancer avec Kubernetes
+
+Il faut activer Kubernetes dans Docker Desktop (Settings, Kubernetes). Arrêter Docker Compose avant, car les ports sont les mêmes.
+
+Construire les images, puis tout lancer :
+
+```bash
+docker compose build
+kubectl apply -f k8s/
+kubectl get pods
+```
+
+Les adresses ne changent pas : http://localhost:3001, 3002 et 3003.
+
+Simuler une panne : on supprime un pod, Kubernetes en recrée un tout seul.
+
+```bash
+kubectl delete pod -l app=paiement-service
+kubectl get pods
+```
+
+Tout arrêter :
+
+```bash
+kubectl delete -f k8s/
+```
 
 ## Version en ligne
 

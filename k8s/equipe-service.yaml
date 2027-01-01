@@ -1,0 +1,50 @@
+# equipe-service.yaml — equipe-service dans Kubernetes.
+
+# Deployment : l'ordre donné à Kubernetes. « Garde toujours 1 copie de ce service en marche. »
+# Si le pod tombe, Kubernetes en recrée un autre tout seul.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: equipe-service
+spec:
+  # 1 seule copie : les données sont en mémoire, donc 2 copies n'auraient pas les mêmes.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: equipe-service
+  # template : le modèle du pod à créer.
+  template:
+    metadata:
+      labels:
+        app: equipe-service
+    spec:
+      containers:
+        - name: equipe-service
+          image: academie/equipe-service:1.0
+          # Never : on utilise l'image construite sur ce PC, sans la chercher sur internet.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3002
+          # On lit la clé dans le Secret jwt-secret.
+          envFrom:
+            - secretRef:
+                name: jwt-secret
+          # Kubernetes envoie du trafic seulement quand le service répond.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3002
+---
+# Service : l'adresse fixe qui mène au pod, même s'il est remplacé.
+# LoadBalancer : avec Docker Desktop, on y accède par http://localhost:3002
+apiVersion: v1
+kind: Service
+metadata:
+  name: equipe-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: equipe-service
+  ports:
+    - port: 3002
+      targetPort: 3002
