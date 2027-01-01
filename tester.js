@@ -10,7 +10,8 @@ async function appel(titre, attendu, methode, url, { token, corps } = {}) {
   const reponse = await fetch(url, {
     method: methode,
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
-    body: corps && JSON.stringify(corps)
+    // Un texte part tel quel : il sert à envoyer du JSON invalide.
+    body: typeof corps === 'string' ? corps : corps && JSON.stringify(corps)
   });
   const texte = await reponse.text();
   const bon = reponse.status === attendu;
@@ -32,6 +33,8 @@ function verifie(titre, condition) {
   await appel('champ manquant', 400, 'POST', AUTH + '/register', { corps: { nom: 'Test' } });
   await appel('email invalide', 400, 'POST', AUTH + '/register', { corps: { nom: 'Test', email: 'abc', motDePasse: 'x', role: 'joueur' } });
   await appel('rôle inconnu', 400, 'POST', AUTH + '/register', { corps: { nom: 'T', email: 'z@z.ma', motDePasse: 'x', role: 'chef' } });
+  await appel('JSON invalide', 400, 'POST', AUTH + '/login', { corps: '{"email":' });
+  await appel('route inconnue', 404, 'GET', AUTH + '/inconnue');
   await appel('mauvais mot de passe', 401, 'POST', AUTH + '/login', { corps: { email, motDePasse: 'faux' } });
   const admin = (await appel('connexion admin', 200, 'POST', AUTH + '/login', { corps: { email: 'admin@academie.ma', motDePasse: 'admin123' } })).token;
   const joueur = (await appel('connexion joueur', 200, 'POST', AUTH + '/login', { corps: { email: 'karim@academie.ma', motDePasse: 'joueur123' } })).token;
@@ -54,6 +57,10 @@ function verifie(titre, condition) {
   await appel('modifier une équipe', 200, 'PUT', `${EQUIPE}/equipes/${equipe.id}`, { token: admin, corps: { nom: equipe.nom, categorie: 'U17' } });
   await appel('supprimer une équipe', 204, 'DELETE', `${EQUIPE}/equipes/${equipe.id}`, { token: admin });
   await appel('liste des équipes', 200, 'GET', EQUIPE + '/equipes', { token: joueur });
+  const u17 = await appel('filtre par catégorie', 200, 'GET', EQUIPE + '/equipes?categorie=U17', { token: joueur });
+  verifie('seulement des équipes U17', u17.length > 0 && u17.every(e => e.categorie === 'U17'));
+  const seniors = await appel('filtre par équipe', 200, 'GET', EQUIPE + '/joueurs?equipeId=1', { token: joueur });
+  verifie('seulement des joueurs de l\'équipe 1', seniors.length > 0 && seniors.every(j => j.equipeId === 1));
 
   console.log('\n--- paiement-service (3003)');
   await appel('sans token', 401, 'GET', PAIEMENT + '/paiements/mes-paiements');
@@ -61,6 +68,8 @@ function verifie(titre, condition) {
   verifie('le joueur voit seulement les siens', miens.length > 0 && miens.every(p => p.joueurId === 2));
   await appel('un joueur ne voit pas tout', 403, 'GET', PAIEMENT + '/paiements', { token: joueur });
   await appel('l\'admin voit tout', 200, 'GET', PAIEMENT + '/paiements', { token: admin });
+  const filtre = await appel('filtre par joueur', 200, 'GET', PAIEMENT + '/paiements?joueurId=2', { token: admin });
+  verifie('seulement les cotisations du compte 2', filtre.length > 0 && filtre.every(p => p.joueurId === 2));
   await appel('un joueur ne peut pas créer', 403, 'POST', PAIEMENT + '/paiements', { token: joueur, corps: { joueurId: 2, mois: '2027-02', montant: 1000 } });
   const p = await appel('créer une cotisation', 201, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
   await appel('même mois deux fois', 409, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
