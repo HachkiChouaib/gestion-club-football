@@ -53,6 +53,12 @@ node code/equipe-service/server.js
 node code/paiement-service/server.js
 ```
 
+## Version en ligne
+
+Le projet est hébergé dans le cloud avec Vercel : https://academie-fc-lions.vercel.app
+
+C'est une API, sans pages web : il faut la tester avec Postman ou curl, avec les mêmes routes. Les 3 services sont derrière la même adresse. Les données sont en mémoire et peuvent repartir à zéro à tout moment.
+
 ## Comptes de démonstration
 
 | Email | Mot de passe | Rôle |

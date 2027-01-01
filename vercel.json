@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "auth": { "root": "code/auth-service/", "framework": "express" },
+    "equipe": { "root": "code/equipe-service/", "framework": "express" },
+    "paiement": { "root": "code/paiement-service/", "framework": "express" }
+  },
+  "rewrites": [
+    { "source": "/equipes", "destination": { "service": "equipe" } },
+    { "source": "/equipes/(.*)", "destination": { "service": "equipe" } },
+    { "source": "/joueurs", "destination": { "service": "equipe" } },
+    { "source": "/joueurs/(.*)", "destination": { "service": "equipe" } },
+    { "source": "/paiements", "destination": { "service": "paiement" } },
+    { "source": "/paiements/(.*)", "destination": { "service": "paiement" } },
+    { "source": "/(.*)", "destination": { "service": "auth" } }
+  ]
+}
