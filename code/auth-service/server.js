@@ -1,0 +1,36 @@
+// server.js — point d'entrée de auth-service.
+// Microservice autonome, port 3001 : il gère seulement les comptes et la connexion.
+
+const express = require('express');
+const app = express();
+const PORT = 3001;
+
+// express.json() lit le JSON envoyé par le client (POST / PUT).
+// Sans cette ligne, req.body reste vide.
+app.use(express.json());
+
+const authRoutes = require('./routes/auth');
+// Les routes sont montées à la racine : POST /register et POST /login.
+app.use('/', authRoutes);
+
+// Route de test : prouve que le serveur répond.
+app.get('/', (req, res) => {
+  res.send('auth-service OK');
+});
+
+// 404 : aucune route n'a répondu (URL inconnue). Placé après toutes les routes.
+app.use((req, res) => {
+  res.status(404).json({ erreur: 'Route introuvable' });
+});
+
+// Middleware d'erreur : 4 arguments (err, req, res, next).
+// Il s'exécute par exemple quand express.json() reçoit du JSON invalide (400).
+app.use((err, req, res, next) => {
+  console.error(err.message);
+  const statut = err.status || 500;
+  res.status(statut).json({ erreur: statut === 400 ? 'JSON invalide' : 'Erreur serveur' });
+});
+
+app.listen(PORT, () => {
+  console.log(`auth-service démarré : http://localhost:${PORT}`);
+});
