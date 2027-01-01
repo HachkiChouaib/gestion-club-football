@@ -8,6 +8,27 @@ Projet cloud native : gestion d'un club de football avec 3 microservices Express
 | equipe-service | 3002 | Équipes et joueurs (Juniors U15, U17, U20 et Seniors) |
 | paiement-service | 3003 | Cotisations que les joueurs payent au club |
 
+## Structure des dossiers
+
+```
+code/
+  auth-service/        comptes et connexion (3001)
+  equipe-service/      équipes et joueurs (3002)
+  paiement-service/    cotisations (3003)
+docker-compose.yml     lance les 3 services avec Docker
+tester.js              teste les 3 services
+vercel.json            configuration de la version en ligne
+academie.postman_collection.json
+```
+
+Chaque service a la même organisation :
+
+- `server.js` : le point d'entrée, il démarre le service.
+- `routes/` : ce que fait le service pour chaque adresse.
+- `data/` : les données, en mémoire.
+- `verifierToken.js` : vérifie le token et le rôle (equipe-service et paiement-service).
+- `Dockerfile` : la recette de son image Docker.
+
 ## Lancer le projet
 
 Il faut Node.js 18 ou plus. Une seule fois, avec internet :
