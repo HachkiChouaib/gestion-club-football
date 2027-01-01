@@ -21,17 +21,17 @@ router.post('/register', async (req, res) => {
   if (!ROLES.includes(role)) {
     return res.status(400).json({ erreur: 'role doit être admin ou joueur' });
   }
-  // On chiffre AVANT de chercher l'email : rien ne peut s'intercaler entre la recherche et l'ajout.
-  // 10 = le coût du chiffrement. Le mot de passe en clair n'est jamais stocké.
-  const motDePasseChiffre = await bcrypt.hash(motDePasse, 10);
+  // On hache AVANT de chercher l'email : rien ne peut s'intercaler entre la recherche et l'ajout.
+  // 10 = le coût du hachage. Haché = on ne peut pas retrouver le mot de passe d'origine.
+  const motDePasseHache = await bcrypt.hash(motDePasse, 10);
   const emailPropre = email.trim().toLowerCase();
   if (db.comptes.some(c => c.email === emailPropre)) {
     // 409 (Conflict) : cet email a déjà un compte.
     return res.status(409).json({ erreur: 'Email déjà utilisé' });
   }
-  const compte = { id: db.prochainId++, nom: nom.trim(), email: emailPropre, motDePasse: motDePasseChiffre, role };
+  const compte = { id: db.prochainId++, nom: nom.trim(), email: emailPropre, motDePasse: motDePasseHache, role };
   db.comptes.push(compte);
-  // 201 (Created). On renvoie le compte SANS le mot de passe, même chiffré.
+  // 201 (Created). On renvoie le compte SANS le mot de passe, même haché.
   res.status(201).json({ id: compte.id, nom: compte.nom, email: compte.email, role: compte.role });
 });
 
@@ -43,7 +43,7 @@ router.post('/login', async (req, res) => {
     return res.status(400).json({ erreur: 'email et motDePasse sont obligatoires' });
   }
   const compte = db.comptes.find(c => c.email === email.trim().toLowerCase());
-  // bcrypt.compare chiffre le mot de passe reçu et le compare à celui qui est stocké.
+  // bcrypt.compare hache le mot de passe reçu et le compare à celui qui est stocké.
   // Même message dans les deux cas : on ne dit pas si c'est l'email ou le mot de passe qui est faux.
   if (!compte || !(await bcrypt.compare(motDePasse, compte.motDePasse))) {
     return res.status(401).json({ erreur: 'Email ou mot de passe incorrect' });

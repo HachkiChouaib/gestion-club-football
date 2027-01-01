@@ -3,7 +3,7 @@
 
 const bcrypt = require('bcryptjs');
 
-// Un compte : { id, nom, email, motDePasse (CHIFFRÉ, jamais en clair), role }
+// Un compte : { id, nom, email, motDePasse (HACHÉ, jamais en clair), role }
 // role : 'admin' ou 'joueur'.
 const db = {
   comptes: [
