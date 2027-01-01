@@ -1,5 +1,6 @@
 # docker-compose.yml — lance les 3 services avec une seule commande : docker compose up
 # build : le dossier où se trouve le Dockerfile.
+# image : le nom donné à l'image. Kubernetes utilise le même nom.
 # ports : "port du PC : port du conteneur".
 # JWT_SECRET : la même clé pour les 3 services, sinon le token d'auth-service serait refusé.
 #   ${JWT_SECRET:-...} : on prend la variable du PC, ou la valeur de développement si elle n'existe pas.
@@ -7,6 +8,7 @@
 services:
   auth-service:
     build: ./code/auth-service
+    image: academie/auth-service:1.0
     ports:
       - "3001:3001"
     environment:
@@ -14,6 +16,7 @@ services:
 
   equipe-service:
     build: ./code/equipe-service
+    image: academie/equipe-service:1.0
     ports:
       - "3002:3002"
     environment:
@@ -21,6 +24,7 @@ services:
 
   paiement-service:
     build: ./code/paiement-service
+    image: academie/paiement-service:1.0
     ports:
       - "3003:3003"
     environment:
