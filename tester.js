@@ -65,6 +65,7 @@ function verifie(titre, condition) {
   const p = await appel('créer une cotisation', 201, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
   await appel('même mois deux fois', 409, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
   await appel('mois faux', 400, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: 2, mois: '2027-13', montant: 800 } });
+  await appel('mois dans un tableau', 400, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: 2, mois: ['2027-01'], montant: 800 } });
   await appel('un joueur ne peut pas marquer payé', 403, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: joueur });
   const paye = await appel('marquer payé', 200, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: admin });
   verifie('statut payé avec une date', paye.statut === 'payé' && Boolean(paye.datePaiement));

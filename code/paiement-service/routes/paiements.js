@@ -27,7 +27,8 @@ router.post('/', verifierRole('admin'), (req, res) => {
   const { joueurId, mois, montant } = req.body;
   if (!Number.isInteger(joueurId) || joueurId < 1) return res.status(400).json({ erreur: 'joueurId est obligatoire' });
   // La forme attendue : 4 chiffres, un tiret, puis un mois de 01 à 12.
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mois)) return res.status(400).json({ erreur: 'mois doit être comme 2027-01' });
+  // typeof : sans lui, ["2027-01"] (un tableau) passerait et contournerait le contrôle des doublons.
+  if (typeof mois !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mois)) return res.status(400).json({ erreur: 'mois doit être comme 2027-01' });
   if (typeof montant !== 'number' || !(montant > 0)) return res.status(400).json({ erreur: 'montant doit être un nombre positif' });
   if (db.paiements.some(p => p.joueurId === joueurId && p.mois === mois)) {
     return res.status(409).json({ erreur: 'Ce joueur a déjà une cotisation pour ce mois' });
