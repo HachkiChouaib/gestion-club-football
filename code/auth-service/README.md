@@ -1,0 +1,43 @@
+# Auth-service (port 3001)
+
+Il gère les comptes, la connexion et la création du token JWT. Le mot de passe est haché avec bcrypt, jamais stocké en clair.
+
+## Commandes
+
+Installer (dans ce dossier, une seule fois) :
+
+```bash
+npm install
+```
+
+Lancer :
+
+```bash
+node server.js
+```
+
+## Routes
+
+| Méthode | URL | Ce que ça fait |
+| --- | --- | --- |
+| POST | /register | Crée un compte (rôle `admin` ou `joueur`) |
+| POST | /login | Se connecte, renvoie un token JWT valable 1 heure |
+
+## Codes d'erreur
+
+| Code | Quand |
+| --- | --- |
+| 400 | Champ manquant, email invalide ou rôle inconnu |
+| 401 | Email ou mot de passe incorrect |
+| 409 | Email déjà utilisé |
+
+## Tester
+
+Dans un terminal Git Bash :
+
+```bash
+curl -X POST http://localhost:3001/register -H "Content-Type: application/json" -d '{"nom":"Test","email":"test@academie.ma","motDePasse":"secret123","role":"joueur"}'
+curl -X POST http://localhost:3001/login -H "Content-Type: application/json" -d '{"email":"test@academie.ma","motDePasse":"secret123"}'
+```
+
+La connexion renvoie un token. On l'envoie ensuite aux deux autres services dans le header : `Authorization: Bearer <token>`.
