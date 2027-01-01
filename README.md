@@ -53,6 +53,23 @@ node code/equipe-service/server.js
 node code/paiement-service/server.js
 ```
 
+## Lancer avec Docker
+
+Il faut Docker Desktop, ouvert. Pas besoin d'installer les paquets : chaque conteneur contient déjà tout. Une seule commande, à la racine du projet :
+
+```bash
+docker compose up --build -d
+```
+
+Voir les conteneurs, puis tout arrêter :
+
+```bash
+docker compose ps
+docker compose down
+```
+
+Les ports sont les mêmes : il faut arrêter les services lancés avec `node` avant.
+
 ## Version en ligne
 
 Le projet est hébergé dans le cloud avec Vercel : https://academie-fc-lions.vercel.app
