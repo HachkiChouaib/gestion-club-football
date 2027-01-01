@@ -1,0 +1,57 @@
+// routes/auth.js — inscription et connexion.
+
+const express = require('express');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const router = express.Router();
+const db = require('../data/comptes');
+
+// SECRET : la clé qui signe les tokens. La même dans les 3 services.
+const SECRET = process.env.JWT_SECRET || 'secret-dev-academie';
+const ROLES = ['admin', 'joueur'];
+
+// POST /register — créer un compte.
+// Le client envoie { nom, email, motDePasse, role }.
+router.post('/register', async (req, res) => {
+  const { nom, email, motDePasse, role = 'joueur' } = req.body;
+  // On vérifie que chaque champ est bien du texte, et pas vide.
+  if (![nom, email, motDePasse].every(champ => typeof champ === 'string' && champ.trim())) {
+    return res.status(400).json({ erreur: 'nom, email et motDePasse sont obligatoires' });
+  }
+  if (!ROLES.includes(role)) {
+    return res.status(400).json({ erreur: 'role doit être admin ou joueur' });
+  }
+  // On chiffre AVANT de chercher l'email : rien ne peut s'intercaler entre la recherche et l'ajout.
+  // 10 = le coût du chiffrement. Le mot de passe en clair n'est jamais stocké.
+  const motDePasseChiffre = await bcrypt.hash(motDePasse, 10);
+  const emailPropre = email.trim().toLowerCase();
+  if (db.comptes.some(c => c.email === emailPropre)) {
+    // 409 (Conflict) : cet email a déjà un compte.
+    return res.status(409).json({ erreur: 'Email déjà utilisé' });
+  }
+  const compte = { id: db.prochainId++, nom: nom.trim(), email: emailPropre, motDePasse: motDePasseChiffre, role };
+  db.comptes.push(compte);
+  // 201 (Created). On renvoie le compte SANS le mot de passe, même chiffré.
+  res.status(201).json({ id: compte.id, nom: compte.nom, email: compte.email, role: compte.role });
+});
+
+// POST /login — se connecter et recevoir un token JWT.
+// Le client envoie { email, motDePasse }.
+router.post('/login', async (req, res) => {
+  const { email, motDePasse } = req.body;
+  if (typeof email !== 'string' || typeof motDePasse !== 'string') {
+    return res.status(400).json({ erreur: 'email et motDePasse sont obligatoires' });
+  }
+  const compte = db.comptes.find(c => c.email === email.trim().toLowerCase());
+  // bcrypt.compare chiffre le mot de passe reçu et le compare à celui qui est stocké.
+  // Même message dans les deux cas : on ne dit pas si c'est l'email ou le mot de passe qui est faux.
+  if (!compte || !(await bcrypt.compare(motDePasse, compte.motDePasse))) {
+    return res.status(401).json({ erreur: 'Email ou mot de passe incorrect' });
+  }
+  // jwt.sign crée le token. Il contient l'identité et le rôle, et expire après 1 heure.
+  // Un JWT est lisible par tout le monde : on n'y met jamais le mot de passe.
+  const token = jwt.sign({ id: compte.id, nom: compte.nom, email: compte.email, role: compte.role }, SECRET, { expiresIn: '1h' });
+  res.json({ token });
+});
+
+module.exports = router;
