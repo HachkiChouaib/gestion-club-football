@@ -248,8 +248,20 @@ function dessinerMesCotisations() {
     const du = p.statut !== 'payé';
     return ligne(moisEnTexte(p.mois), argent(p.montant) + ' MAD',
       creer('span', 'etiquette ' + (du ? 'du' : 'paye'), du ? 'À payer' : 'Payé'),
-      bouton(du ? 'Voir le billet' : 'Voir le reçu', 'bouton petit', () => { billetId = p.id; dessiner(); }));
+      bouton(du ? 'Voir le billet' : 'Voir le reçu', 'bouton petit', () => voirBillet(p)));
   }));
+}
+
+// voirBillet : montre le billet choisi, et rappelle quoi faire.
+// Le joueur ne marque jamais « payé » lui-même : c'est l'admin, quand il a reçu l'argent.
+function voirBillet(p) {
+  billetId = p.id;
+  dessiner();
+  el('billet').scrollIntoView({ block: 'center' });
+  el('billet').animate([{ opacity: 0.2 }, { opacity: 1 }], 500);
+  annoncer(p.statut === 'payé'
+    ? 'Reçu de ' + moisEnTexte(p.mois) + ' : ' + argent(p.montant) + ' MAD payés.'
+    : 'Pour payer : donne ' + argent(p.montant) + ' MAD au club avec la référence ' + el('billetReference').textContent + '.');
 }
 
 function dessinerEquipes() {

@@ -163,7 +163,7 @@ td .choix { flex-wrap: nowrap; }
 td .etiquette { padding: 6px 10px; font-size: 14px; }
 #maCotisation .choix { align-items: center; }
 .etiquette.paye { background: #ddebe3; color: #084a2e; }
-.etiquette.du { background: var(--rouge); color: #fff; }
+.etiquette.du { background: #fbe0e4; color: #8f0b20; } /* rouge clair : le rouge vif est réservé aux boutons */
 
 /* 4. Le billet de cotisation : rouge s'il reste à payer, vert quand c'est payé */
 .colonnes > .billet { flex-basis: 380px; }
