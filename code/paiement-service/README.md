@@ -25,6 +25,8 @@ Toutes les routes exigent le header `Authorization: Bearer <token>`.
 | GET | /paiements/mes-paiements | connecté | Mes cotisations seulement |
 | GET | /paiements | admin | Toutes les cotisations (filtre `?joueurId=2`) |
 | POST | /paiements | admin | Crée une cotisation, statut « à payer » |
+| PUT | /paiements/:id | admin | Corrige une cotisation à payer |
+| DELETE | /paiements/:id | admin | Supprime une cotisation à payer |
 | PUT | /paiements/:id/payer | admin | Marque la cotisation « payé » |
 
 `joueurId` est l'id du **compte** dans auth-service, celui qui est écrit dans le token. Ce n'est pas l'id du joueur dans equipe-service.
