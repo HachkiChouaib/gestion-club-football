@@ -5,6 +5,17 @@ const express = require('express');
 const app = express();
 const PORT = 3002;
 
+// CORS : le navigateur bloque une page qui appelle un autre port, sauf si le service l'autorise.
+// Ici, on autorise seulement la page d'accueil, qui vient de auth-service (port 3001).
+app.use((req, res, next) => {
+  res.set('Access-Control-Allow-Origin', 'http://localhost:3001');
+  res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE');
+  // Avant la vraie requête, le navigateur demande la permission avec OPTIONS. On répond oui, sans contenu.
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 // express.json() lit le JSON envoyé par le client (POST / PUT).
 // Sans cette ligne, req.body reste vide.
 app.use(express.json());
