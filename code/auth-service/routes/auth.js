@@ -1,4 +1,4 @@
-// routes/auth.js — inscription, connexion et liste des comptes.
+// routes/auth.js — inscription, connexion et gestion des comptes par l'admin.
 
 const express = require('express');
 const jwt = require('jsonwebtoken');
@@ -65,6 +65,25 @@ router.post('/login', async (req, res) => {
 // GET /comptes — le tableau des comptes. Pour l'admin seulement : il contient les emails.
 router.get('/comptes', verifierToken, verifierRole('admin'), (req, res) => {
   res.json(db.comptes.map(sansMotDePasse));
+});
+
+// PUT /comptes/:id/mot-de-passe — un joueur a oublié son mot de passe : l'admin lui en donne un nouveau.
+// L'ancien ne peut pas être retrouvé, car il est haché. On le remplace.
+// Le token JWT de l'admin est vérifié avant : 401 sans token, 403 pour un joueur.
+router.put('/comptes/:id/mot-de-passe', verifierToken, verifierRole('admin'), async (req, res) => {
+  const { motDePasse } = req.body;
+  if (typeof motDePasse !== 'string' || motDePasse.trim().length < 8) {
+    return res.status(400).json({ erreur: 'motDePasse doit avoir au moins 8 caractères' });
+  }
+  const motDePasseHache = await bcrypt.hash(motDePasse, 10);
+  const compte = db.comptes.find(c => c.id === Number(req.params.id));
+  if (!compte) return res.status(404).json({ erreur: 'Compte introuvable' });
+  // Un admin ne peut pas prendre le compte d'un autre admin.
+  if (compte.role === 'admin') {
+    return res.status(403).json({ erreur: 'Seul le mot de passe d\'un joueur peut être changé' });
+  }
+  compte.motDePasse = motDePasseHache;
+  res.json(sansMotDePasse(compte));
 });
 
 module.exports = router;

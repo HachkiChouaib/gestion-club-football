@@ -43,6 +43,15 @@ function verifie(titre, condition) {
   const comptes = await appel('l\'admin voit les comptes', 200, 'GET', AUTH + '/comptes', { token: admin });
   verifie('le compte créé est dans le tableau', comptes.some(c => c.id === compte.id && c.email === email));
   verifie('aucun mot de passe dans la liste', comptes.every(c => !('motDePasse' in c)));
+  const oubli = AUTH + '/comptes/' + compte.id + '/mot-de-passe', nouveau = { motDePasse: 'nouveau123' };
+  await appel('mot de passe oublié : sans token', 401, 'PUT', oubli, { corps: nouveau });
+  await appel('un joueur ne change pas un mot de passe', 403, 'PUT', oubli, { token: joueur, corps: nouveau });
+  await appel('nouveau mot de passe trop court', 400, 'PUT', oubli, { token: admin, corps: { motDePasse: 'court' } });
+  await appel('compte introuvable', 404, 'PUT', AUTH + '/comptes/9999/mot-de-passe', { token: admin, corps: nouveau });
+  await appel('le compte d\'un admin est protégé', 403, 'PUT', AUTH + '/comptes/1/mot-de-passe', { token: admin, corps: nouveau });
+  await appel('l\'admin donne un nouveau mot de passe', 200, 'PUT', oubli, { token: admin, corps: nouveau });
+  await appel('l\'ancien mot de passe est refusé', 401, 'POST', AUTH + '/login', { corps: { email, motDePasse: 'secret123' } });
+  await appel('le nouveau marche', 200, 'POST', AUTH + '/login', { corps: { email, ...nouveau } });
 
   console.log('\n--- equipe-service (3002)');
   await appel('sans token', 401, 'GET', EQUIPE + '/joueurs');

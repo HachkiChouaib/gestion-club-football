@@ -115,6 +115,27 @@
             ],
             "url": "http://localhost:3001/comptes"
           }
+        },
+        {
+          "name": "Mot de passe oublié : l'admin en donne un nouveau",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3001/comptes/2/mot-de-passe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motDePasse\": \"joueur123\"\n}"
+            }
+          }
         }
       ]
     },

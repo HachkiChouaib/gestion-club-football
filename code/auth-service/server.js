@@ -19,7 +19,7 @@ app.use(express.json());
 app.use(partagerDonnees('comptes', db));
 
 const authRoutes = require('./routes/auth');
-// Les routes sont montées à la racine : POST /register, POST /login et GET /comptes.
+// Les routes sont montées à la racine : POST /register, POST /login, GET /comptes…
 app.use('/', authRoutes);
 
 // 404 : aucune route n'a répondu (URL inconnue). Placé après toutes les routes.

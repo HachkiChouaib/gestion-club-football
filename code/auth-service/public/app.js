@@ -165,7 +165,8 @@ function dessiner() {
   if (utilisateur.role === 'admin') {
     dessinerEquipes();
     dessinerCotisations();
-    remplir('listeComptes', comptes.map(c => ligne(c.id, c.nom, c.email, c.role)));
+    remplir('listeComptes', comptes.map(c => ligne(c.id, c.nom, c.email, c.role,
+      c.role === 'joueur' ? bouton('Nouveau mot de passe', 'bouton petit', () => ouvrirMotDePasse(c)) : '')));
   } else {
     dessinerEffectif();
     dessinerMesCotisations();
@@ -344,6 +345,11 @@ function ouvrirCotisation() {
   ouvrirFenetre('fenetreCotisation', {});
 }
 
+function ouvrirMotDePasse(compte) {
+  el('compteChoisi').textContent = compte.nom + ' (' + compte.email + ')';
+  ouvrirFenetre('fenetreMotDePasse', { id: compte.id });
+}
+
 // enregistrer : POST pour créer, PUT pour modifier.
 const enregistrer = (url, id, corps) => id ? appel(url + '/' + id, 'PUT', corps) : appel(url, 'POST', corps);
 
@@ -397,6 +403,22 @@ brancher('formCotisation', async ({ joueurId, mois, montant }) => {
   dessiner();
   annoncer('Cotisation créée.');
 });
+
+brancher('formMotDePasse', async ({ id, motDePasse }) => {
+  const compte = await appel('/comptes/' + id + '/mot-de-passe', 'PUT', { motDePasse });
+  annoncer(compte.nom + ' : mot de passe changé.');
+});
+
+// L'œil : il affiche ou cache le mot de passe. Un champ de type text montre les lettres, un champ password les cache.
+for (const oeil of document.querySelectorAll('.oeil')) {
+  const champ = oeil.parentElement.querySelector('input');
+  const montrer = visible => {
+    champ.type = visible ? 'text' : 'password';
+    oeil.setAttribute('aria-pressed', visible);
+  };
+  oeil.onclick = () => montrer(champ.type === 'password');
+  champ.form.addEventListener('reset', () => montrer(false)); // le formulaire est vidé : on recache
+}
 
 // Les comptes de démonstration : ils remplissent le formulaire, puis l'envoient.
 function essayer(email, motDePasse) {

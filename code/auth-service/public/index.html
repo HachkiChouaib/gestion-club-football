@@ -137,9 +137,13 @@
       <form id="formConnexion">
         <h1>Content de te revoir</h1>
         <label>Email <input name="email" type="email" autocomplete="username" placeholder="nom@exemple.ma" required></label>
-        <label>Mot de passe <input name="motDePasse" type="password" autocomplete="current-password" required></label>
+        <div class="secret">
+          <label>Mot de passe <input name="motDePasse" type="password" autocomplete="current-password" required></label>
+          <button class="oeil" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C5 6.5 8.5 5 12 5s7 1.5 10 7c-3 5.5-6.5 7-10 7s-7-1.5-10-7z"/><circle cx="12" cy="12" r="3"/><path class="trait" d="M4 4 20 20"/></svg></button>
+        </div>
         <p class="erreur" role="alert"></p>
         <button class="bouton rouge" type="submit">Se connecter</button>
+        <p class="oubli">Mot de passe oublié ? Demande un nouveau mot de passe à l'admin du club.</p>
         <div class="essai">
           <span>Comptes de démonstration</span>
           <button class="bouton" type="button" id="essaiAdmin">Entrer comme admin</button>
@@ -150,7 +154,10 @@
         <h1>Crée ton compte joueur</h1>
         <label>Nom <input name="nom" autocomplete="name" required></label>
         <label>Email <input name="email" type="email" autocomplete="username" placeholder="nom@exemple.ma" required></label>
-        <label>Mot de passe (8 caractères minimum) <input name="motDePasse" type="password" autocomplete="new-password" minlength="8" required></label>
+        <div class="secret">
+          <label>Mot de passe (8 caractères minimum) <input name="motDePasse" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button class="oeil" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C5 6.5 8.5 5 12 5s7 1.5 10 7c-3 5.5-6.5 7-10 7s-7-1.5-10-7z"/><circle cx="12" cy="12" r="3"/><path class="trait" d="M4 4 20 20"/></svg></button>
+        </div>
         <p class="erreur" role="alert"></p>
         <button class="bouton rouge" type="submit">Créer mon compte</button>
       </form>
@@ -253,7 +260,7 @@
     <p>Chaque inscription ajoute un compte ici. Les mots de passe ne sont jamais envoyés.</p>
     <section class="bloc large">
       <table>
-        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th></tr></thead>
+        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Mot de passe oublié</th></tr></thead>
         <tbody id="listeComptes"></tbody>
       </table>
     </section>
@@ -309,6 +316,20 @@
       <label>Montant (MAD) <input name="montant" type="number" min="1" value="1000" required></label>
       <p class="erreur" role="alert"></p>
       <div class="choix"><button class="bouton rouge" type="submit">Créer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="tiroir" id="fenetreMotDePasse">
+    <form id="formMotDePasse">
+      <h2>Nouveau mot de passe</h2>
+      <p>Pour <strong id="compteChoisi"></strong>. Donne-lui ensuite ce mot de passe : l'ancien ne marchera plus.</p>
+      <input name="id" type="hidden">
+      <div class="secret">
+        <label>Nouveau mot de passe (8 caractères minimum) <input name="motDePasse" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="oeil" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C5 6.5 8.5 5 12 5s7 1.5 10 7c-3 5.5-6.5 7-10 7s-7-1.5-10-7z"/><circle cx="12" cy="12" r="3"/><path class="trait" d="M4 4 20 20"/></svg></button>
+      </div>
+      <p class="erreur" role="alert"></p>
+      <div class="choix"><button class="bouton rouge" type="submit">Enregistrer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
     </form>
   </dialog>
 

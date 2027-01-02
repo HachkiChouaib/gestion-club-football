@@ -135,6 +135,7 @@ Toutes les routes, sauf `/register` et `/login`, exigent le header `Authorizatio
 | POST | /register | `{ nom, email, motDePasse, role }` | 201, le compte sans mot de passe |
 | POST | /login | `{ email, motDePasse }` | 200, `{ token }` valable 1 heure |
 | GET | /comptes | aucun, token admin | 200, tous les comptes sans les mots de passe |
+| PUT | /comptes/:id/mot-de-passe | `{ motDePasse }`, token admin | 200, nouveau mot de passe pour un joueur qui a oublié le sien |
 
 ### equipe-service (3002)
 
@@ -189,6 +190,6 @@ Pour tester à la main, importer `academie.postman_collection.json` dans Postman
 ## Limites connues
 
 - Les données sont en mémoire : elles repartent à zéro au redémarrage. Un nouveau compte s'ajoute au tableau `db.comptes`, pas dans le fichier `data/comptes.js`.
-- En ligne, deux changements au même instant peuvent s'écraser. La solution serait une vraie base de données.
+- En ligne, si deux personnes changent les mêmes données dans les 2 mêmes secondes, un changement peut se perdre. La solution serait une vraie base de données.
 - `/register` accepte `role: "admin"`, comme demandé dans l'énoncé. Dans un vrai projet, seul un admin pourrait créer un autre admin.
 - La clé JWT a une valeur de développement. En production, définir `JWT_SECRET` dans les 3 services.
