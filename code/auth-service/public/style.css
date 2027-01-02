@@ -161,16 +161,23 @@ td .choix { flex-wrap: nowrap; }
 td .etiquette { padding: 6px 10px; font-size: 14px; }
 #maCotisation .choix { align-items: center; }
 .etiquette.paye { background: #ddebe3; color: #084a2e; }
+.etiquette.attente { background: #fdebc8; color: #6b4700; }
 .etiquette.du { background: #fbe0e4; color: #8f0b20; } /* rouge clair : le rouge vif est réservé aux boutons */
 
 /* 4. Le billet de cotisation : rouge s'il reste à payer, vert quand c'est payé */
 .colonnes > .billet { flex-basis: 380px; }
 .billet { max-width: 480px; display: grid; gap: 14px; padding: 32px; border-radius: 14px; background: var(--vert); color: #fff; }
 .billet.du { background: var(--rouge); }
+.billet.attente { background: #8a5a00; }
 .billet img { width: 50px; }
 .billet hr { width: 100%; border: 0; border-top: 3px dashed #ffffff8c; }
 .somme { font-size: 26px; font-weight: 600; }
 .somme span { font-size: clamp(80px, 9vw, 124px); line-height: 1.1; }
+
+#detailsRecu { margin: 16px 0 24px; }
+#detailsRecu .ligne { padding: 12px 0; border-bottom: 1px solid var(--trait); }
+.compteur { display: inline-block; min-width: 24px; padding: 0 7px; border-radius: 12px; background: var(--rouge); color: #fff; font-size: 14px; line-height: 24px; text-align: center; }
+.compteur[hidden] { display: none; }
 
 /* 5. Menu des équipes */
 .menu { display: grid; gap: 6px; padding: 20px; border-radius: 12px; background: var(--noir); color: #fff; }

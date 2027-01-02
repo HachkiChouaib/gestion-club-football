@@ -20,7 +20,7 @@
       <a href="#effectif" data-role="joueur">Effectif</a>
       <a href="#mes-cotisations" data-role="joueur">Mes cotisations</a>
       <a href="#equipes" data-role="admin">Équipes et joueurs</a>
-      <a href="#cotisations" data-role="admin">Cotisations</a>
+      <a href="#cotisations" data-role="admin">Cotisations <span class="compteur" id="aConfirmer" hidden></span></a>
       <a href="#comptes" data-role="admin">Comptes</a>
       <button id="deconnexion">Se déconnecter</button>
     </nav>
@@ -189,7 +189,7 @@
       </section>
       <section class="bloc large">
         <table>
-          <thead><tr><th>Mois</th><th>Montant</th><th>Statut</th><th>Détail</th></tr></thead>
+          <thead><tr><th>Mois</th><th>Montant</th><th>Statut</th><th>Actions</th></tr></thead>
           <tbody id="mesPaiements"></tbody>
         </table>
       </section>
@@ -318,6 +318,13 @@
       <p class="erreur" role="alert"></p>
       <div class="choix"><button class="bouton rouge" type="submit">Enregistrer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
     </form>
+  </dialog>
+
+  <!-- Le joueur : le détail d'une cotisation (le reçu, quand elle est payée) -->
+  <dialog id="fenetreRecu" aria-labelledby="titreRecu">
+    <h2 id="titreRecu"></h2>
+    <div id="detailsRecu"></div>
+    <button class="bouton" data-fermer>Fermer</button>
   </dialog>
 
   <dialog class="tiroir" id="fenetreCompte">

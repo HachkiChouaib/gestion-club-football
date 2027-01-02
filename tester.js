@@ -111,6 +111,17 @@ function verifie(titre, condition) {
   const erreur = await appel('créer une cotisation par erreur', 201, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-03', montant: 800 } });
   await appel('la supprimer', 204, 'DELETE', PAIEMENT + '/paiements/' + erreur.id, { token: admin });
 
+  // Le joueur déclare, puis l'admin refuse : la cotisation redevient à payer.
+  const avril = { joueurId: 2, mois: '2027-04', montant: 1000 };
+  const due = await appel('cotisation du joueur', 201, 'POST', PAIEMENT + '/paiements', { token: admin, corps: avril });
+  const declaree = await appel('le joueur déclare avoir payé', 200, 'PUT', `${PAIEMENT}/paiements/${due.id}/declarer`, { token: joueur });
+  verifie('déclaré, mais pas encore payé', declaree.statut === 'déclaré' && !declaree.datePaiement);
+  await appel('déjà déclaré', 409, 'PUT', `${PAIEMENT}/paiements/${due.id}/declarer`, { token: joueur });
+  await appel('déclarer pour un autre joueur', 404, 'PUT', PAIEMENT + '/paiements/4/declarer', { token: joueur });
+  const refusee = await appel('l\'admin n\'a rien reçu', 200, 'PUT', PAIEMENT + '/paiements/' + due.id, { token: admin, corps: avril });
+  verifie('elle redevient à payer', refusee.statut === 'à payer');
+  await appel('la supprimer', 204, 'DELETE', PAIEMENT + '/paiements/' + due.id, { token: admin });
+
   console.log(`\n${ok} réussis, ${rate} ratés`);
   process.exit(rate ? 1 : 0);
 })().catch(err => {

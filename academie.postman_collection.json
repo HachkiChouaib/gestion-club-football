@@ -428,6 +428,19 @@
           }
         },
         {
+          "name": "Joueur déclare avoir payé",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3003/paiements/2/declarer"
+          }
+        },
+        {
           "name": "Admin marque payé",
           "request": {
             "method": "PUT",

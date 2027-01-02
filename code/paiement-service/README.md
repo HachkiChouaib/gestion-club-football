@@ -27,6 +27,7 @@ Toutes les routes exigent le header `Authorization: Bearer <token>`.
 | POST | /paiements | admin | Crée une cotisation, statut « à payer » |
 | PUT | /paiements/:id | admin | Corrige une cotisation à payer |
 | DELETE | /paiements/:id | admin | Supprime une cotisation à payer |
+| PUT | /paiements/:id/declarer | joueur concerné | Déclare avoir payé, statut « déclaré » |
 | PUT | /paiements/:id/payer | admin | Marque la cotisation « payé » |
 
 `joueurId` est l'id du **compte** dans auth-service, celui qui est écrit dans le token. Ce n'est pas l'id du joueur dans equipe-service.
@@ -39,7 +40,7 @@ Toutes les routes exigent le header `Authorization: Bearer <token>`.
 | 401 | Token absent, faux ou expiré |
 | 403 | Le rôle n'est pas admin |
 | 404 | Paiement introuvable |
-| 409 | Cotisation déjà créée pour ce mois, ou déjà payée |
+| 409 | Cotisation déjà créée pour ce mois, déjà déclarée ou déjà payée |
 
 ## Tester
 

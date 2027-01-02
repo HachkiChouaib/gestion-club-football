@@ -1,5 +1,6 @@
 // routes/paiements.js — les cotisations des joueurs.
-// Le joueur voit SEULEMENT ses paiements. L'admin voit tout, crée, corrige, supprime et marque payé.
+// Le joueur voit SEULEMENT ses paiements, et déclare qu'il a payé. L'admin voit tout, crée, corrige, supprime et confirme.
+// Le statut avance ainsi : 'à payer' -> 'déclaré' (par le joueur) -> 'payé' (par l'admin).
 
 const express = require('express');
 const router = express.Router();
@@ -54,15 +55,26 @@ router.post('/', verifierRole('admin'), verifierCotisation, (req, res) => {
 });
 
 // PUT /paiements/:id — corriger une cotisation à payer (admin).
+// Elle redevient « à payer » : c'est aussi comme ça que l'admin refuse une déclaration, s'il n'a rien reçu.
 router.put('/:id', verifierRole('admin'), trouverNonPaye, verifierCotisation, (req, res) => {
   const { joueurId, mois, montant } = req.body;
-  res.json(Object.assign(req.paiement, { joueurId, mois, montant }));
+  res.json(Object.assign(req.paiement, { joueurId, mois, montant, statut: 'à payer' }));
 });
 
 // DELETE /paiements/:id — supprimer une cotisation à payer (admin).
 router.delete('/:id', verifierRole('admin'), trouverNonPaye, (req, res) => {
   db.paiements.splice(db.paiements.indexOf(req.paiement), 1);
   res.status(204).send();
+});
+
+// PUT /paiements/:id/declarer — le joueur dit qu'il a payé. L'admin doit encore confirmer.
+// On cherche aussi avec l'id du token : un joueur ne peut pas déclarer la cotisation d'un autre.
+router.put('/:id/declarer', (req, res) => {
+  const paiement = db.paiements.find(p => p.id === Number(req.params.id) && p.joueurId === req.utilisateur.id);
+  if (!paiement) return res.status(404).json({ erreur: 'Paiement introuvable' });
+  if (paiement.statut !== 'à payer') return res.status(409).json({ erreur: 'Cotisation déjà déclarée ou payée' });
+  paiement.statut = 'déclaré';
+  res.json(paiement);
 });
 
 // PUT /paiements/:id/payer — marquer payé (admin), quand le joueur a donné l'argent au club.
