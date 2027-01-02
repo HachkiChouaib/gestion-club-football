@@ -171,6 +171,7 @@
       <div class="choix" id="choixGroupe"></div>
     </div>
     <p id="maPlace"></p>
+    <div class="bloc ligne" id="maCotisation"></div>
     <div class="bloc ligne">
       <div class="choix" id="choixEquipe"></div>
       <span id="infoEquipe"></span>
@@ -226,7 +227,7 @@
           </select>
         </div>
         <table>
-          <thead><tr><th>Joueur</th><th>N°</th><th>Poste</th><th>Né en</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Joueur</th><th>N°</th><th>Poste</th><th>Né en</th><th>Cotisation</th><th>Actions</th></tr></thead>
           <tbody id="listeJoueurs"></tbody>
         </table>
       </section>
@@ -237,9 +238,12 @@
   <main class="ecran" id="ecran-cotisations" hidden>
     <div class="ligne">
       <h1>Cotisations</h1>
-      <button class="bouton rouge" id="nouvelleCotisation">Nouvelle cotisation</button>
+      <div class="choix">
+        <button class="bouton" id="cotisationsDuMois"></button>
+        <button class="bouton rouge" id="nouvelleCotisation">Nouvelle cotisation</button>
+      </div>
     </div>
-    <p>Chaque mois, les joueurs payent leur cotisation au club : 800 MAD pour un Junior, 1 000 MAD pour un Senior.</p>
+    <p>Chaque mois, les joueurs payent leur cotisation au club : 800 MAD pour un Junior, 1 000 MAD pour un Senior. La première se crée quand le joueur entre dans une équipe.</p>
     <div class="colonnes">
       <div class="totaux">
         <section class="total rouge">Reste à encaisser <strong id="reste"></strong> MAD</section>
@@ -261,7 +265,7 @@
     <p>Chaque inscription ajoute un compte ici. Affecte ensuite le joueur à une équipe.</p>
     <section class="bloc large">
       <table>
-        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Équipe</th><th>Actions</th></tr></thead>
+        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Équipe</th><th>Cotisation</th><th>Actions</th></tr></thead>
         <tbody id="listeComptes"></tbody>
       </table>
     </section>

@@ -441,7 +441,7 @@
           }
         },
         {
-          "name": "Admin corrige la cotisation 3",
+          "name": "Admin corrige la cotisation 6",
           "request": {
             "method": "PUT",
             "header": [
@@ -454,7 +454,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "http://localhost:3003/paiements/3",
+            "url": "http://localhost:3003/paiements/6",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"joueurId\": 2,\n  \"mois\": \"2027-02\",\n  \"montant\": 900\n}"
@@ -462,7 +462,7 @@
           }
         },
         {
-          "name": "Admin supprime la cotisation 3",
+          "name": "Admin supprime la cotisation 6",
           "request": {
             "method": "DELETE",
             "header": [
@@ -471,7 +471,7 @@
                 "value": "Bearer {{tokenAdmin}}"
               }
             ],
-            "url": "http://localhost:3003/paiements/3"
+            "url": "http://localhost:3003/paiements/6"
           }
         },
         {

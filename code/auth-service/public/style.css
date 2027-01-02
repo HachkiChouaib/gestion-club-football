@@ -159,9 +159,11 @@ thead th { padding-top: 0; color: var(--gris); font-size: 14px; }
 tbody tr:last-child td { border-bottom: 0; }
 td.numero { font-size: 24px; }
 td .choix { flex-wrap: nowrap; }
-.etiquette { display: inline-block; padding: 7px 14px; border-radius: 4px; font-size: 15px; font-weight: 600; }
-.bloc .etiquette { background: #ddebe3; color: #084a2e; }
-.bloc .etiquette.du { background: var(--rouge); color: #fff; }
+.etiquette { display: inline-block; padding: 7px 14px; border-radius: 4px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+td .etiquette { padding: 6px 10px; font-size: 14px; }
+#maCotisation .choix { align-items: center; }
+.etiquette.paye { background: #ddebe3; color: #084a2e; }
+.etiquette.du { background: var(--rouge); color: #fff; }
 
 /* 4. Le billet de cotisation : rouge s'il reste à payer, vert quand c'est payé */
 .colonnes > .billet { flex-basis: 380px; }

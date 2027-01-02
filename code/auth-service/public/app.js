@@ -176,11 +176,31 @@ function dessiner() {
 const joueurDuCompte = id => joueurs.find(j => j.compteId === id);
 const nomEquipe = joueur => equipes.find(e => e.id === joueur.equipeId)?.nom;
 
+// Le mois en cours, écrit comme dans paiement-service : '2027-01'.
+function moisActuel() {
+  const jour = new Date();
+  return jour.getFullYear() + '-' + String(jour.getMonth() + 1).padStart(2, '0');
+}
+
+// etatCotisation : une étiquette rouge s'il reste une cotisation à payer, verte si tout est payé.
+// C'est la même pour l'admin et pour le joueur.
+function etatCotisation(compteId) {
+  const siennes = paiements.filter(p => p.joueurId === compteId);
+  const reste = siennes.filter(p => p.statut !== 'payé').reduce((total, p) => total + p.montant, 0);
+  if (reste) return creer('span', 'etiquette du', 'À payer : ' + argent(reste) + ' MAD');
+  return siennes.length ? creer('span', 'etiquette paye', 'Payé') : creer('span', '', 'Aucune');
+}
+
 function dessinerEffectif() {
   const moi = joueurDuCompte(utilisateur.id);
   el('maPlace').textContent = moi
     ? 'Tu joues en ' + nomEquipe(moi) + ', avec le numéro ' + moi.numero + '.'
     : 'Ton compte est créé. L\'admin du club va maintenant t\'affecter à une équipe.';
+  // Le joueur voit tout de suite s'il a payé.
+  el('maCotisation').hidden = !paiements.length;
+  const lien = creer('a', 'bouton petit', 'Voir mes cotisations');
+  lien.href = '#mes-cotisations';
+  remplir('maCotisation', [creer('div', 'choix', creer('strong', '', 'Ta cotisation'), etatCotisation(utilisateur.id)), lien]);
   const possibles = equipes.filter(e => groupeDe(e) === groupe);
   const equipe = possibles.find(e => e.id === equipeId) || possibles[0];
   remplir('choixGroupe', ['Junior', 'Senior'].map(g =>
@@ -227,7 +247,7 @@ function dessinerMesCotisations() {
   remplir('mesPaiements', miens.map(p => {
     const du = p.statut !== 'payé';
     return ligne(moisEnTexte(p.mois), argent(p.montant) + ' MAD',
-      creer('span', 'etiquette' + (du ? ' du' : ''), du ? 'À payer' : 'Payé'),
+      creer('span', 'etiquette ' + (du ? 'du' : 'paye'), du ? 'À payer' : 'Payé'),
       bouton(du ? 'Voir le billet' : 'Voir le reçu', 'bouton petit', () => { billetId = p.id; dessiner(); }));
   }));
 }
@@ -263,7 +283,7 @@ function dessinerEquipes() {
     (!poste || j.poste === poste)
   ).sort((a, b) => a.equipeId - b.equipeId || a.numero - b.numero);
   remplir('listeJoueurs', visibles.length ? visibles.map(j => {
-    const tr = ligne(j.nom, j.numero, j.poste, j.anneeNaissance, creer('div', 'choix',
+    const tr = ligne(j.nom, j.numero, j.poste, j.anneeNaissance, etatCotisation(j.compteId), creer('div', 'choix',
       bouton('Modifier', 'bouton petit', () => ouvrirJoueur(j)),
       bouton('Supprimer', 'bouton petit danger', () => supprimer(j.nom, EQUIPE + '/joueurs/' + j.id, () => joueurs = joueurs.filter(x => x !== j)))));
     tr.cells[1].className = 'numero';
@@ -282,10 +302,14 @@ function dessinerCotisations() {
   const listes = { Toutes: paiements, 'À payer': aPayer, Payées: payees };
   remplir('choixStatut', Object.keys(listes).map(s =>
     bouton(s, 'bouton', () => { statut = s; dessiner(); }, s === statut)));
+  // Chaque mois, l'admin crée en un clic les cotisations des joueurs qui n'en ont pas encore.
+  const manquants = sansCotisation();
+  el('cotisationsDuMois').hidden = !manquants.length;
+  el('cotisationsDuMois').textContent = 'Créer celles de ' + moisEnTexte(moisActuel()).toLowerCase() + ' (' + manquants.length + ')';
   const visibles = [...listes[statut]].sort((a, b) => b.mois.localeCompare(a.mois) || a.joueurId - b.joueurId);
   remplir('listePaiements', visibles.length ? visibles.map(p =>
     ligne(nomCompte(p.joueurId), moisEnTexte(p.mois), argent(p.montant) + ' MAD', p.statut === 'payé'
-      ? creer('span', 'etiquette', 'Payé au club')
+      ? creer('span', 'etiquette paye', 'Payé au club')
       : creer('div', 'choix',
         bouton('Marquer payé', 'bouton petit rouge', evenement => marquerPaye(p, evenement.target)),
         bouton('Modifier', 'bouton petit', () => ouvrirCotisation(p)),
@@ -295,10 +319,11 @@ function dessinerCotisations() {
 
 function dessinerComptes() {
   remplir('listeComptes', [...comptes].sort((a, b) => a.id - b.id).map(c => {
-    if (c.role === 'admin') return ligne(c.id, c.nom, c.email, c.role, '', '');
+    if (c.role === 'admin') return ligne(c.id, c.nom, c.email, c.role, '', '', '');
     const joueur = joueurDuCompte(c.id);
     return ligne(c.id, c.nom, c.email, c.role,
-      joueur ? nomEquipe(joueur) : bouton('Affecter à une équipe', 'bouton petit rouge', () => ouvrirJoueur(null, c.id)),
+      joueur ? nomEquipe(joueur) : bouton('Affecter', 'bouton petit rouge', () => ouvrirJoueur(null, c.id)),
+      etatCotisation(c.id),
       creer('div', 'choix',
         bouton('Modifier', 'bouton petit', () => ouvrirFenetre('fenetreCompte', c)),
         bouton('Mot de passe', 'bouton petit', () => ouvrirMotDePasse(c)),
@@ -317,6 +342,29 @@ function supprimerCompte(c) {
 
 // ranger : remplace l'élément qui a le même id, ou l'ajoute s'il est nouveau.
 const ranger = (liste, element) => [...liste.filter(x => x.id !== element.id), element];
+
+// Les joueurs qui n'ont pas encore de cotisation pour le mois en cours.
+const sansCotisation = () => joueurs.filter(j => !paiements.some(p => p.joueurId === j.compteId && p.mois === moisActuel()));
+
+// creerCotisation : la cotisation du mois d'un joueur. Le prix dépend de son équipe.
+async function creerCotisation(joueur) {
+  const equipe = equipes.find(e => e.id === joueur.equipeId);
+  const corps = { joueurId: joueur.compteId, mois: moisActuel(), montant: groupeDe(equipe) === 'Senior' ? 1000 : 800 };
+  paiements = ranger(paiements, await appel(PAIEMENT + '/paiements', 'POST', corps));
+}
+
+async function creerCellesDuMois() {
+  el('cotisationsDuMois').disabled = true;
+  try {
+    // Une par une : la suivante part quand la précédente est enregistrée.
+    for (const joueur of sansCotisation()) await creerCotisation(joueur);
+    annoncer('Cotisations de ' + moisEnTexte(moisActuel()).toLowerCase() + ' créées.');
+  } catch (err) {
+    annoncer(err.message);
+  }
+  el('cotisationsDuMois').disabled = false;
+  if (utilisateur) dessiner();
+}
 
 async function marquerPaye(p, b) {
   b.disabled = true;
@@ -424,6 +472,15 @@ brancher('formJoueur', async ({ id, compteId, poste, numero, anneeNaissance, equ
   joueurs = ranger(joueurs, joueur);
   dessiner();
   annoncer(joueur.nom + ' : enregistré.');
+  // Un joueur qui entre au club doit payer : sa première cotisation se crée toute seule.
+  if (id || !sansCotisation().includes(joueur)) return;
+  try {
+    await creerCotisation(joueur);
+    dessiner();
+    annoncer(joueur.nom + ' : dans l\'équipe, cotisation du mois à payer.');
+  } catch (err) {
+    annoncer('Joueur enregistré, mais sa cotisation n\'est pas créée : utilise le bouton de l\'écran Cotisations.');
+  }
 });
 
 brancher('formEquipe', async ({ id, nom, categorie }) => {
@@ -480,6 +537,7 @@ el('essaiJoueur').onclick = () => essayer('karim@academie.ma', 'joueur123');
 el('deconnexion').onclick = fermerSession;
 el('nouveauJoueur').onclick = () => ouvrirJoueur();
 el('nouvelleEquipe').onclick = () => ouvrirEquipe();
+el('cotisationsDuMois').onclick = creerCellesDuMois;
 el('nouvelleCotisation').onclick = () => ouvrirCotisation();
 el('modifierEquipe').onclick = () => ouvrirEquipe(equipes.find(e => e.id === equipeId));
 el('supprimerEquipe').onclick = () => supprimer(el('titreEquipe').textContent, EQUIPE + '/equipes/' + equipeId,
@@ -490,8 +548,7 @@ for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.
 // ---------- Démarrage ----------
 
 // À chaque changement d'écran, on redemande les données : un compte créé ailleurs apparaît tout de suite.
-window.onhashchange = async () => {
-  afficher();
+async function rafraichir() {
   if (!utilisateur) return;
   try {
     await charger(utilisateur.role);
@@ -499,7 +556,10 @@ window.onhashchange = async () => {
   } catch (err) {
     annoncer(err.message);
   }
-};
+}
+window.onhashchange = () => { afficher(); rafraichir(); };
+// Le joueur revient sur l'onglet : si l'admin a marqué sa cotisation payée, il le voit sans recharger.
+document.onvisibilitychange = () => { if (!document.hidden) rafraichir(); };
 
 // DOMContentLoaded : la page, app.js et animation.js sont prêts.
 window.addEventListener('DOMContentLoaded', () => {

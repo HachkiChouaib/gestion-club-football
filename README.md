@@ -121,8 +121,9 @@ Vercel lance plusieurs copies de chaque service, et chaque copie a sa propre mé
 
 1. La personne crée son compte (auth-service).
 2. L'admin affecte ce compte à une équipe (equipe-service). Le joueur garde l'id du compte dans `compteId` : pas de joueur sans compte, et un compte = un seul joueur.
-3. L'admin crée les cotisations du joueur, puis les marque payées (paiement-service). Une cotisation payée ne change plus.
-4. Le joueur se connecte : il voit son équipe et ses propres cotisations.
+3. Quand le joueur entre dans une équipe, le site crée sa cotisation du mois (paiement-service) : 800 MAD pour un Junior, 1 000 MAD pour un Senior. Les mois suivants, l'admin crée celles de tous les joueurs en un clic.
+4. Le joueur paye au club, et l'admin marque la cotisation payée. Elle ne change plus.
+5. L'admin et le joueur voient le même état : « À payer » ou « Payé ».
 
 Sur le site, l'admin ne peut pas supprimer un compte qui est encore dans une équipe ou qui a une cotisation à payer.
 
