@@ -5,6 +5,10 @@ const express = require('express');
 const app = express();
 const PORT = 3001;
 
+// express.static envoie les fichiers du dossier public : c'est le site du club.
+// GET / renvoie public/index.html.
+app.use(express.static(__dirname + '/public'));
+
 // express.json() lit le JSON envoyé par le client (POST / PUT).
 // Sans cette ligne, req.body reste vide.
 app.use(express.json());
@@ -12,11 +16,6 @@ app.use(express.json());
 const authRoutes = require('./routes/auth');
 // Les routes sont montées à la racine : POST /register et POST /login.
 app.use('/', authRoutes);
-
-// Page d'accueil : présente les 3 services, et prouve que le serveur répond.
-app.get('/', (req, res) => {
-  res.send(require('./accueil'));
-});
 
 // 404 : aucune route n'a répondu (URL inconnue). Placé après toutes les routes.
 app.use((req, res) => {

@@ -1,0 +1,405 @@
+// app.js — le site du club. Il affiche les écrans et appelle les 3 services avec le token.
+
+// En ligne, les 3 services ont la même adresse. Sur l'ordinateur, chacun a son port.
+const local = location.hostname === 'localhost';
+const EQUIPE = local ? 'http://localhost:3002' : '';
+const PAIEMENT = local ? 'http://localhost:3003' : '';
+
+// Les données de la page. utilisateur = ce qui est écrit dans le token : { id, nom, email, role }.
+let token = null, utilisateur = null;
+let equipes = [], joueurs = [], paiements = [];
+// Ce que l'utilisateur a choisi à l'écran.
+let groupe = 'Senior', equipeId = null, statut = 'Toutes', billetId = null;
+
+// ---------- Petits outils ----------
+
+const el = id => document.getElementById(id);
+
+// creer : fabrique un élément HTML. append met les textes comme du texte, jamais comme du HTML :
+// un nom piégé comme <script> s'affiche, mais ne s'exécute pas.
+function creer(balise, classe, ...contenu) {
+  const element = document.createElement(balise);
+  element.className = classe;
+  element.append(...contenu);
+  return element;
+}
+
+// bouton : crée un bouton. actif dit s'il est sélectionné (true / false), pour les boutons de choix.
+function bouton(texte, classe, action, actif) {
+  const b = creer('button', classe, texte);
+  b.onclick = action;
+  if (actif !== undefined) b.setAttribute('aria-pressed', actif);
+  return b;
+}
+
+// remplir : remplace le contenu d'un bloc, et garde la position du clavier sur les boutons de choix.
+function remplir(id, elements) {
+  const rang = [...el(id).children].indexOf(document.activeElement);
+  el(id).replaceChildren(...elements);
+  el(id).children[rang]?.focus();
+}
+
+const ligne = (...cellules) => creer('tr', '', ...cellules.map(c => creer('td', '', c)));
+// 1000 devient '1 000'. L'espace fin du navigateur se voit mal : on met un espace normal, insécable.
+const argent = n => n.toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
+const groupeDe = equipe => equipe.categorie === 'Senior' ? 'Senior' : 'Junior';
+
+// '2027-01' devient 'Janvier 2027'.
+function moisEnTexte(mois) {
+  const texte = new Date(mois + '-01T00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return texte[0].toUpperCase() + texte.slice(1);
+}
+
+// annoncer : un message en bas de l'écran, pendant 5 secondes.
+let minuteur;
+function annoncer(texte) {
+  el('annonce').textContent = texte;
+  clearTimeout(minuteur);
+  minuteur = setTimeout(() => el('annonce').textContent = '', 5000);
+}
+
+// ---------- Parler aux services ----------
+
+// appel : envoie une requête avec le token, et renvoie les données reçues.
+// Si le service répond une erreur, son message est affiché à l'utilisateur.
+async function appel(url, methode = 'GET', corps) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const reponse = await fetch(url, { method: methode, headers, body: corps && JSON.stringify(corps) })
+    .catch(() => { throw new Error('Un service ne répond pas. Vérifie que les 3 services sont démarrés.'); });
+  if (reponse.status === 204) return null; // supprimé : rien à lire
+  const donnees = await reponse.json();
+  // 401 pendant la visite : le token a expiré (1 heure), il faut se reconnecter.
+  if (reponse.status === 401 && utilisateur) {
+    fermerSession();
+    donnees.erreur = 'Ta session est terminée : reconnecte-toi.';
+    annoncer(donnees.erreur);
+  }
+  if (!reponse.ok) throw new Error(donnees.erreur);
+  return donnees;
+}
+
+// lireToken : la partie du milieu d'un JWT est lisible par tous. Elle contient l'id, le nom et le rôle.
+function lireToken(jwt) {
+  const texte = atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(texte, c => c.charCodeAt(0))));
+}
+
+// ---------- Connexion ----------
+
+// ouvrirSession : garde le token, puis demande les données aux deux autres services avec ce même token.
+async function ouvrirSession(nouveauToken) {
+  token = nouveauToken;
+  try {
+    const compte = lireToken(token);
+    [equipes, joueurs, paiements] = await Promise.all([
+      appel(EQUIPE + '/equipes'),
+      appel(EQUIPE + '/joueurs'),
+      appel(PAIEMENT + (compte.role === 'admin' ? '/paiements' : '/paiements/mes-paiements'))
+    ]);
+    utilisateur = compte;
+    // sessionStorage garde le token si on recharge la page. Il est effacé quand on ferme l'onglet.
+    sessionStorage.setItem('token', token);
+    dessiner();
+    afficher();
+  } catch (err) {
+    fermerSession();
+    throw err;
+  }
+}
+
+function fermerSession() {
+  token = utilisateur = equipeId = billetId = null;
+  sessionStorage.removeItem('token');
+  for (const fenetre of document.querySelectorAll('dialog[open]')) fenetre.close();
+  afficher();
+}
+
+async function connecter({ email, motDePasse }) {
+  await ouvrirSession((await appel('/login', 'POST', { email, motDePasse })).token);
+}
+
+// ---------- Choisir l'écran ----------
+
+// Chaque adresse (#effectif, #cotisations...) a un écran et un rôle. null = pas connecté.
+const ECRANS = {
+  '': null, connexion: null, inscription: null,
+  effectif: 'joueur', 'mes-cotisations': 'joueur',
+  equipes: 'admin', cotisations: 'admin'
+};
+
+function afficher() {
+  const role = utilisateur ? utilisateur.role : null;
+  let page = location.hash.slice(1);
+  // Écran inconnu ou interdit à ce rôle : on montre le premier écran autorisé.
+  // C'est seulement pour l'affichage : la vraie protection est dans les services (401 et 403).
+  if (ECRANS[page] !== role) page = { admin: 'equipes', joueur: 'effectif' }[role] || '';
+  history.replaceState(null, '', '#' + page);
+
+  const ecran = { '': 'accueil', connexion: 'entree', inscription: 'entree' }[page] || page;
+  for (const e of document.querySelectorAll('.ecran')) e.hidden = e.id !== 'ecran-' + ecran;
+  el('formConnexion').hidden = page !== 'connexion';
+  el('formInscription').hidden = page !== 'inscription';
+  el('barre').hidden = !role;
+  document.body.classList.toggle('admin', role === 'admin');
+  for (const lien of document.querySelectorAll('#barre nav a, .onglets a')) {
+    lien.hidden = Boolean(lien.dataset.role) && lien.dataset.role !== role;
+    lien.toggleAttribute('aria-current', lien.hash === '#' + page);
+  }
+  scrollTo(0, 0);
+}
+
+// ---------- Dessiner les écrans ----------
+
+function dessiner() {
+  if (utilisateur.role === 'admin') {
+    dessinerEquipes();
+    dessinerCotisations();
+  } else {
+    dessinerEffectif();
+    dessinerMesCotisations();
+  }
+}
+
+function dessinerEffectif() {
+  const possibles = equipes.filter(e => groupeDe(e) === groupe);
+  const equipe = possibles.find(e => e.id === equipeId) || possibles[0];
+  remplir('choixGroupe', ['Junior', 'Senior'].map(g =>
+    bouton(g, 'bouton', () => { groupe = g; dessiner(); }, g === groupe)));
+  remplir('choixEquipe', possibles.map(e =>
+    bouton(e.nom, 'bouton petit', () => { equipeId = e.id; dessiner(); }, e === equipe)));
+  el('infoEquipe').textContent = equipe ? 'Catégorie ' + equipe.categorie : 'Aucune équipe pour le moment.';
+  const effectif = joueurs.filter(j => equipe && j.equipeId === equipe.id).sort((a, b) => a.numero - b.numero);
+  remplir('cartes', effectif.map(carte));
+}
+
+// carte : copie le modèle écrit dans index.html, puis le remplit avec un joueur.
+function carte(joueur) {
+  const c = el('modeleCarte').content.cloneNode(true).firstElementChild;
+  c.classList.add(joueur.poste); // la couleur dépend du poste
+  c.querySelector('.dos').textContent = joueur.nom.split(' ').slice(1).join(' ') || joueur.nom;
+  c.querySelector('.chiffre').textContent = joueur.numero;
+  c.querySelector('.numero').textContent = joueur.numero;
+  c.querySelector('.nom').textContent = joueur.nom;
+  c.querySelector('.poste').textContent = joueur.poste;
+  return c;
+}
+
+function dessinerMesCotisations() {
+  // Le mois le plus récent en premier.
+  const miens = [...paiements].sort((a, b) => b.mois.localeCompare(a.mois));
+  const p = miens.find(p => p.id === billetId) || miens[0];
+  el('monCompte').textContent = 'Ton compte est le n° ' + utilisateur.id + '.'
+    + (p ? '' : ' Aucune cotisation pour le moment : c\'est l\'admin qui les crée.');
+  el('billet').hidden = !p;
+  if (p) {
+    const du = p.statut !== 'payé';
+    el('billet').classList.toggle('du', du);
+    el('billetMois').textContent = moisEnTexte(p.mois);
+    el('billetMontant').textContent = argent(p.montant);
+    el('billetReference').textContent = 'COT-' + p.mois + '-' + p.id;
+    el('billetStatut').textContent = du ? 'À payer au club' : 'Payé au club';
+    el('billetAide').textContent = du
+      ? 'Donne cette référence au club quand tu règles. L\'admin marque ensuite ta cotisation comme payée.'
+      : 'Payé le ' + new Date(p.datePaiement + 'T00:00').toLocaleDateString('fr-FR') + '.';
+  }
+  remplir('mesPaiements', miens.map(p => {
+    const du = p.statut !== 'payé';
+    return ligne(moisEnTexte(p.mois), argent(p.montant) + ' MAD',
+      creer('span', 'etiquette' + (du ? ' du' : ''), du ? 'À payer' : 'Payé'),
+      bouton(du ? 'Voir le billet' : 'Voir le reçu', 'bouton petit', () => { billetId = p.id; dessiner(); }));
+  }));
+}
+
+function dessinerEquipes() {
+  const equipe = equipes.find(e => e.id === equipeId); // aucune = tous les joueurs
+  const nombre = id => joueurs.filter(j => j.equipeId === id).length;
+
+  // Le menu noir : tous les joueurs, puis les équipes Junior et Senior.
+  const choix = (id, ...contenu) => {
+    const b = bouton('', '', () => { equipeId = id; dessiner(); }, id === (equipe ? equipe.id : null));
+    b.append(...contenu.map(c => c instanceof Node ? c : creer('span', '', c)));
+    return b;
+  };
+  const menu = [choix(null, 'Tous les joueurs', joueurs.length)];
+  for (const g of ['Junior', 'Senior']) {
+    menu.push(creer('h2', '', g));
+    for (const e of equipes.filter(e => groupeDe(e) === g)) {
+      menu.push(choix(e.id, e.nom, creer('span', 'categorie', e.categorie), nombre(e.id)));
+    }
+  }
+  remplir('menuEquipes', menu);
+
+  el('titreEquipe').textContent = equipe ? equipe.nom : 'Tous les joueurs';
+  el('sousTitreEquipe').textContent = equipe ? 'Catégorie ' + equipe.categorie : '';
+  el('actionsEquipe').hidden = !equipe;
+
+  // La liste, filtrée par équipe, par nom ou numéro, et par poste.
+  const mot = el('recherche').value.trim().toLowerCase(), poste = el('filtrePoste').value;
+  const visibles = joueurs.filter(j =>
+    (!equipe || j.equipeId === equipe.id) &&
+    (!mot || j.nom.toLowerCase().includes(mot) || String(j.numero) === mot) &&
+    (!poste || j.poste === poste)
+  ).sort((a, b) => a.equipeId - b.equipeId || a.numero - b.numero);
+  remplir('listeJoueurs', visibles.length ? visibles.map(j => {
+    const tr = ligne(j.nom, j.numero, j.poste, j.anneeNaissance, creer('div', 'choix',
+      bouton('Modifier', 'bouton petit', () => ouvrirJoueur(j)),
+      bouton('Supprimer', 'bouton petit danger', () => supprimer(j.nom, EQUIPE + '/joueurs/' + j.id, () => joueurs = joueurs.filter(x => x !== j)))));
+    tr.cells[1].className = 'numero';
+    return tr;
+  }) : [ligne('Aucun joueur.')]);
+}
+
+function dessinerCotisations() {
+  const somme = liste => argent(liste.reduce((total, p) => total + p.montant, 0));
+  const payees = paiements.filter(p => p.statut === 'payé'), aPayer = paiements.filter(p => p.statut !== 'payé');
+  el('reste').textContent = somme(aPayer);
+  el('encaisse').textContent = somme(payees);
+  const listes = { Toutes: paiements, 'À payer': aPayer, Payées: payees };
+  remplir('choixStatut', Object.keys(listes).map(s =>
+    bouton(s, 'bouton', () => { statut = s; dessiner(); }, s === statut)));
+  const visibles = [...listes[statut]].sort((a, b) => b.mois.localeCompare(a.mois) || a.joueurId - b.joueurId);
+  remplir('listePaiements', visibles.length ? visibles.map(p =>
+    ligne('Compte n° ' + p.joueurId, moisEnTexte(p.mois), argent(p.montant) + ' MAD', p.statut === 'payé'
+      ? creer('span', 'etiquette', 'Payé au club')
+      : bouton('Marquer payé', 'bouton petit rouge', evenement => marquerPaye(p, evenement.target)))
+  ) : [ligne('Aucune cotisation.')]);
+}
+
+// ---------- Actions de l'admin ----------
+
+// ranger : remplace l'élément qui a le même id, ou l'ajoute s'il est nouveau.
+const ranger = (liste, element) => [...liste.filter(x => x.id !== element.id), element];
+
+async function marquerPaye(p, b) {
+  b.disabled = true;
+  try {
+    paiements = ranger(paiements, await appel(PAIEMENT + '/paiements/' + p.id + '/payer', 'PUT'));
+    dessiner();
+    annoncer('Cotisation payée.');
+  } catch (err) {
+    b.disabled = false;
+    annoncer(err.message);
+  }
+}
+
+// supprimer : demande d'abord une confirmation. retirer enlève l'élément de la page.
+function supprimer(nom, url, retirer) {
+  const fenetre = el('fenetreConfirmation');
+  el('question').textContent = 'Supprimer ' + nom + ' ?';
+  fenetre.returnValue = '';
+  fenetre.onclose = async () => {
+    if (fenetre.returnValue !== 'oui') return;
+    try {
+      await appel(url, 'DELETE');
+      retirer();
+      dessiner();
+      annoncer(nom + ' : supprimé.');
+    } catch (err) {
+      annoncer(err.message);
+    }
+  };
+  fenetre.showModal();
+}
+
+// ouvrirFenetre : ouvre un formulaire, avec les valeurs de départ dans les champs.
+function ouvrirFenetre(idFenetre, valeurs) {
+  const form = el(idFenetre).querySelector('form');
+  form.reset();
+  form.querySelector('.erreur').textContent = '';
+  for (const champ in valeurs) form.elements[champ].value = valeurs[champ];
+  el(idFenetre).showModal();
+}
+
+// Sans joueur, le formulaire sert à en créer un. Avec un joueur, il sert à le modifier.
+function ouvrirJoueur(joueur) {
+  el('titreJoueur').textContent = joueur ? 'Modifier le joueur' : 'Nouveau joueur';
+  remplir('equipesPossibles', equipes.map(e => new Option(e.nom + ' (' + e.categorie + ')', e.id)));
+  ouvrirFenetre('fenetreJoueur', joueur || { id: '', equipeId: equipeId || equipes[0]?.id });
+}
+
+function ouvrirEquipe(equipe) {
+  el('titreFormEquipe').textContent = equipe ? 'Modifier l\'équipe' : 'Nouvelle équipe';
+  ouvrirFenetre('fenetreEquipe', equipe || { id: '' });
+}
+
+// enregistrer : POST pour créer, PUT pour modifier.
+const enregistrer = (url, id, corps) => id ? appel(url + '/' + id, 'PUT', corps) : appel(url, 'POST', corps);
+
+// ---------- Formulaires et boutons ----------
+
+// brancher : quand on envoie un formulaire, lance l'action et affiche l'erreur s'il y en a une.
+function brancher(idForm, action) {
+  const form = el(idForm), erreur = form.querySelector('.erreur'), envoi = form.querySelector('[type=submit]');
+  form.onsubmit = async evenement => {
+    evenement.preventDefault(); // sans cette ligne, le navigateur recharge la page
+    erreur.textContent = '';
+    envoi.disabled = true; // pas de double envoi
+    try {
+      await action(Object.fromEntries(new FormData(form)));
+      form.reset();
+      form.closest('dialog')?.close();
+    } catch (err) {
+      erreur.textContent = err.message;
+    }
+    envoi.disabled = false;
+  };
+}
+
+brancher('formConnexion', connecter);
+
+brancher('formInscription', async valeurs => {
+  await appel('/register', 'POST', { ...valeurs, role: 'joueur' });
+  await connecter(valeurs); // le compte est créé : on entre directement
+});
+
+brancher('formJoueur', async ({ id, nom, poste, numero, anneeNaissance, equipeId: equipe }) => {
+  // Un formulaire donne du texte. Le service attend des nombres.
+  const corps = { nom, poste, numero: Number(numero), anneeNaissance: Number(anneeNaissance), equipeId: Number(equipe) };
+  const joueur = await enregistrer(EQUIPE + '/joueurs', id, corps);
+  joueurs = ranger(joueurs, joueur);
+  dessiner();
+  annoncer(joueur.nom + ' : enregistré.');
+});
+
+brancher('formEquipe', async ({ id, nom, categorie }) => {
+  const equipe = await enregistrer(EQUIPE + '/equipes', id, { nom, categorie });
+  equipes = ranger(equipes, equipe);
+  equipeId = equipe.id;
+  dessiner();
+  annoncer(equipe.nom + ' : enregistrée.');
+});
+
+brancher('formCotisation', async ({ joueurId, mois, montant }) => {
+  const corps = { joueurId: Number(joueurId), mois, montant: Number(montant) };
+  paiements = ranger(paiements, await appel(PAIEMENT + '/paiements', 'POST', corps));
+  dessiner();
+  annoncer('Cotisation créée.');
+});
+
+// Les comptes de démonstration : ils remplissent le formulaire, puis l'envoient.
+function essayer(email, motDePasse) {
+  const form = el('formConnexion');
+  form.elements.email.value = email;
+  form.elements.motDePasse.value = motDePasse;
+  form.requestSubmit();
+}
+el('essaiAdmin').onclick = () => essayer('admin@academie.ma', 'admin123');
+el('essaiJoueur').onclick = () => essayer('karim@academie.ma', 'joueur123');
+
+el('deconnexion').onclick = fermerSession;
+el('nouveauJoueur').onclick = () => ouvrirJoueur();
+el('nouvelleEquipe').onclick = () => ouvrirEquipe();
+el('nouvelleCotisation').onclick = () => ouvrirFenetre('fenetreCotisation', {});
+el('modifierEquipe').onclick = () => ouvrirEquipe(equipes.find(e => e.id === equipeId));
+el('supprimerEquipe').onclick = () => supprimer(el('titreEquipe').textContent, EQUIPE + '/equipes/' + equipeId,
+  () => equipes = equipes.filter(e => e.id !== equipeId));
+el('recherche').oninput = el('filtrePoste').onchange = dessiner;
+for (const b of document.querySelectorAll('[data-fermer]')) b.onclick = () => b.closest('dialog').close();
+
+// ---------- Démarrage ----------
+
+window.onhashchange = afficher;
+const ancien = sessionStorage.getItem('token');
+if (ancien) ouvrirSession(ancien).catch(err => annoncer(err.message));
+else afficher();

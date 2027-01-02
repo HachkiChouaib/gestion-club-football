@@ -1,0 +1,144 @@
+/* style.css — le design du club : rouge, vert et noir. */
+
+:root { --rouge: #c8102e; --vert: #0b5d3b; --noir: #0c0e0d; --fond: #f4f6f5; --gris: #55605a; --trait: #d5dbd7; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 17px/1.5 Inter, Arial, sans-serif; color: var(--noir); background: var(--fond); }
+h1, h2, p { margin: 0; }
+h1, h2, .marque, .titre, .somme span, .total strong, .numero, .carte text, td.numero { font-family: Anton, Impact, sans-serif; font-weight: 400; }
+h1 { font-size: clamp(48px, 7vw, 96px); line-height: 1.1; text-transform: uppercase; }
+h2 { font-size: 40px; line-height: 1.15; text-transform: uppercase; }
+:focus-visible { outline: 3px solid #0f7a4d; outline-offset: 2px; }
+
+/* Boutons et champs */
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--noir); border-radius: 6px; background: #fff; color: var(--noir); font-size: 16px; font-weight: 600; text-decoration: none; }
+.bouton.rouge { border-color: var(--rouge); background: var(--rouge); color: #fff; }
+.bouton.rouge:hover { background: #a50d26; }
+.bouton.petit { min-height: 44px; padding: 0 14px; border-color: #7c8781; font-size: 15px; }
+.bouton.danger { border-color: #a50d26; color: #a50d26; }
+.bouton[aria-pressed=true] { background: var(--noir); color: #fff; }
+label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
+input, select { width: 100%; height: 52px; padding: 0 16px; border: 1px solid #7c8781; border-radius: 6px; background: #fff; color: var(--noir); font: 400 17px Inter, Arial, sans-serif; }
+.erreur { min-height: 24px; color: #a50d26; font-size: 15px; font-weight: 600; }
+
+/* Mise en page */
+.ecran { max-width: 1440px; margin: 0 auto; padding: 52px clamp(20px, 5vw, 72px) 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.colonnes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.colonnes > * { flex: 1 1 290px; min-width: 0; }
+.colonnes > .large { flex: 3 1 560px; }
+.bloc { padding: 28px; border-radius: 12px; background: #fff; }
+.large { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; overflow-x: auto; }
+.bloc span, .ecran > p { color: #3f4a44; }
+
+/* Barre du haut : noire pour le joueur, verte pour l'admin */
+#barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 40px; padding: 0 clamp(20px, 5vw, 72px); background: var(--noir); }
+.admin #barre { background: var(--vert); }
+.marque, .bouton { white-space: nowrap; }
+.marque { display: flex; align-items: center; gap: 12px; min-height: 76px; color: #fff; font-size: 24px; text-decoration: none; }
+.marque img { width: 40px; }
+#barre nav { display: flex; flex-wrap: wrap; gap: 0 32px; }
+#barre nav > * { min-height: 48px; padding: 0; border: 0; background: none; color: #dfe9e3; font-size: 16px; font-weight: 500; line-height: 48px; text-decoration: none; }
+#barre nav > :hover { color: #fff; }
+#barre [aria-current] { color: #fff; box-shadow: inset 0 -3px #e5203f; }
+.admin #barre [aria-current] { box-shadow: inset 0 -3px #fff; }
+
+/* 1. Accueil */
+.accueil { max-width: none; min-height: 100vh; padding-top: 20px; padding-bottom: 32px; align-content: start; justify-items: start; color: #fff; background: #05090d url(stade.jpg) 70% 50% / cover; }
+.accueil .haut { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2vh; }
+.accueil h1 { font-size: clamp(60px, 9.4vw, 148px); line-height: 1.05; }
+.accueil p { max-width: 420px; color: #fff; font-size: 20px; }
+.accueil small { max-width: 420px; }
+
+/* 2. Connexion et inscription */
+.entree { max-width: none; min-height: 100vh; padding: 0; grid-template-columns: 1fr 1fr; gap: 0; background: #fff; }
+.terrain { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 20px clamp(20px, 4vw, 56px) 56px; background: var(--rouge); color: #fff; }
+.terrain svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-opacity: .28; stroke-width: 4; }
+.terrain .marque, .titre { position: relative; }
+.titre { font-size: clamp(56px, 8.4vw, 122px); line-height: 1.06; text-transform: uppercase; }
+.formulaires { align-self: center; display: grid; gap: 32px; padding: 48px clamp(20px, 6vw, 104px); }
+.onglets { display: flex; gap: 8px; padding: 6px; border-radius: 8px; background: #edf1ee; }
+.onglets a { flex: 1; border-radius: 5px; color: var(--noir); font-size: 16px; font-weight: 600; line-height: 48px; text-align: center; text-decoration: none; }
+.onglets [aria-current] { background: #fff; }
+form { display: grid; gap: 18px; }
+.formulaires h1 { font: 700 36px/1.2 Inter, Arial, sans-serif; text-transform: none; }
+.essai { display: flex; flex-wrap: wrap; gap: 10px; }
+.essai span { width: 100%; color: var(--gris); font-size: 15px; }
+
+/* 3. Effectif */
+.bloc.ligne { padding: 14px 20px; }
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 20px; }
+.carte { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 24px; border-radius: 12px; background: #232826; color: #fff; }
+.carte svg { width: 112px; margin-bottom: 14px; border-radius: 12px; background: #fff; }
+.carte .tissu { fill: var(--rouge); }
+.carte text { fill: #fff; text-anchor: middle; text-transform: uppercase; }
+.carte .dos { font-size: 11px; }
+.carte .chiffre { font-size: 44px; }
+.carte .numero { font-size: 104px; line-height: 1.1; }
+.carte .nom { grid-column: 1 / -1; font: 700 20px/1.3 Inter, Arial, sans-serif; text-transform: none; }
+.carte.Gardien { background: #dde3df; color: var(--noir); }
+.carte.Gardien .tissu { fill: #0d7a4b; }
+.carte.Défenseur { background: var(--rouge); }
+.carte.Milieu { background: var(--vert); }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--trait); text-align: left; font-size: 16px; font-weight: 500; }
+thead th { padding-top: 0; color: var(--gris); font-size: 14px; }
+tbody tr:last-child td { border-bottom: 0; }
+td.numero { font-size: 24px; }
+td .choix { flex-wrap: nowrap; }
+.etiquette { display: inline-block; padding: 7px 14px; border-radius: 4px; font-size: 15px; font-weight: 600; }
+.bloc .etiquette { background: #ddebe3; color: #084a2e; }
+.bloc .etiquette.du { background: var(--rouge); color: #fff; }
+
+/* 4. Le billet de cotisation : rouge s'il reste à payer, vert quand c'est payé */
+.colonnes > .billet { flex-basis: 380px; }
+.billet { max-width: 480px; display: grid; gap: 14px; padding: 32px; border-radius: 14px; background: var(--vert); color: #fff; }
+.billet.du { background: var(--rouge); }
+.billet img { width: 50px; }
+.billet hr { width: 100%; border: 0; border-top: 3px dashed #ffffff8c; }
+.somme { font-size: 26px; font-weight: 600; }
+.somme span { font-size: clamp(80px, 9vw, 124px); line-height: 1.1; }
+
+/* 5. Menu des équipes */
+.menu { display: grid; gap: 6px; padding: 20px; border-radius: 12px; background: var(--noir); color: #fff; }
+.menu h2 { margin: 16px 14px 4px; font-size: 24px; }
+.menu button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: #fff; font-size: 16px; font-weight: 600; text-align: left; }
+.menu button[aria-pressed=true] { background: var(--rouge); }
+.menu span:first-child { flex: 1; }
+.menu .categorie { padding: 3px 8px; border-radius: 4px; background: #fff; color: var(--noir); font-size: 13px; }
+.filtres { display: flex; flex-wrap: wrap; gap: 12px; }
+.filtres input { flex: 2 1 240px; width: auto; }
+.filtres select { flex: 1 1 170px; width: auto; }
+
+/* 6. Totaux */
+.totaux { display: grid; gap: 20px; }
+.total { padding: 28px; border-radius: 12px; color: #fff; font-size: 18px; font-weight: 600; }
+.total.rouge { background: var(--rouge); }
+.total.vert { background: var(--vert); }
+.total strong { display: block; font-size: 84px; line-height: 1.2; }
+
+/* Fenêtres et message du bas */
+dialog { width: min(100%, 460px); padding: 32px; border: 0; border-radius: 12px; color: var(--noir); }
+dialog::backdrop { background: #05090d9e; }
+dialog h2 { margin-bottom: 8px; }
+#fenetreConfirmation h2 { font: 600 22px/1.35 Inter, Arial, sans-serif; text-transform: none; }
+.tiroir { width: min(100%, 500px); height: 100%; max-height: none; margin: 0 0 0 auto; border-radius: 0; }
+#annonce { position: fixed; z-index: 1; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); padding: 14px 22px; border-radius: 8px; background: var(--noir); color: #fff; font-weight: 600; }
+#annonce:empty { visibility: hidden; }
+
+/* Téléphone */
+@media (max-width: 760px) {
+  .accueil { align-content: end; background-image: url(stade-mobile.jpg); background-position: 50% 0; }
+  .accueil .haut { position: absolute; top: 20px; left: 0; padding: 0 20px; }
+  .accueil .marque { gap: 8px; font-size: 19px; }
+  #barre nav { gap: 0 20px; }
+  .entree { grid-template-columns: 1fr; }
+  .billet { max-width: none; }
+  table { min-width: 560px; }
+}

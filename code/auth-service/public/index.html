@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Académie FC Lions</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Une seule page HTML. app.js montre un écran à la fois, selon le rôle. -->
+
+  <!-- La barre du haut, quand on est connecté -->
+  <header id="barre" hidden>
+    <a class="marque" href="#"><img src="logo.svg" alt="">Académie FC Lions</a>
+    <nav>
+      <a href="#effectif" data-role="joueur">Effectif</a>
+      <a href="#mes-cotisations" data-role="joueur">Mes cotisations</a>
+      <a href="#equipes" data-role="admin">Équipes et joueurs</a>
+      <a href="#cotisations" data-role="admin">Cotisations</a>
+      <button id="deconnexion">Se déconnecter</button>
+    </nav>
+  </header>
+
+  <!-- 1. Accueil -->
+  <main class="ecran accueil" id="ecran-accueil" hidden>
+    <div class="haut">
+      <a class="marque" href="#"><img src="logo.svg" alt="">Académie FC Lions</a>
+      <a class="bouton" href="#connexion">Se connecter</a>
+    </div>
+    <h1>Tout<br>le club<br>joue ici</h1>
+    <p>Juniors U15, U17 et U20, puis Seniors. Les équipes, les joueurs et les cotisations, au même endroit.</p>
+    <a class="bouton rouge" href="#inscription">Rejoindre l'académie</a>
+    <small>Projet de formation. Sans lien avec une fédération ou une équipe nationale.</small>
+  </main>
+
+  <!-- 2. Connexion et inscription -->
+  <main class="ecran entree" id="ecran-entree" hidden>
+    <div class="terrain">
+      <svg viewBox="0 0 700 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-20 480H720M230-10V170H550V-10M300 170A110 110 0 0 0 480 170"/><circle cx="350" cy="480" r="190"/>
+      </svg>
+      <a class="marque" href="#"><img src="logo.svg" alt="">Académie FC Lions</a>
+      <p class="titre">Entre sur le terrain</p>
+    </div>
+    <div class="formulaires">
+      <div class="onglets">
+        <a href="#connexion">Connexion</a>
+        <a href="#inscription">Inscription</a>
+      </div>
+      <form id="formConnexion">
+        <h1>Content de te revoir</h1>
+        <label>Email <input name="email" type="email" autocomplete="username" placeholder="nom@exemple.ma" required></label>
+        <label>Mot de passe <input name="motDePasse" type="password" autocomplete="current-password" required></label>
+        <p class="erreur" role="alert"></p>
+        <button class="bouton rouge" type="submit">Se connecter</button>
+        <div class="essai">
+          <span>Comptes de démonstration</span>
+          <button class="bouton" type="button" id="essaiAdmin">Entrer comme admin</button>
+          <button class="bouton" type="button" id="essaiJoueur">Entrer comme joueur</button>
+        </div>
+      </form>
+      <form id="formInscription">
+        <h1>Crée ton compte joueur</h1>
+        <label>Nom <input name="nom" autocomplete="name" required></label>
+        <label>Email <input name="email" type="email" autocomplete="username" placeholder="nom@exemple.ma" required></label>
+        <label>Mot de passe (8 caractères minimum) <input name="motDePasse" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="erreur" role="alert"></p>
+        <button class="bouton rouge" type="submit">Créer mon compte</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- 3. Joueur : effectif -->
+  <main class="ecran" id="ecran-effectif" hidden>
+    <div class="ligne">
+      <h1>L'effectif</h1>
+      <div class="choix" id="choixGroupe"></div>
+    </div>
+    <div class="bloc ligne">
+      <div class="choix" id="choixEquipe"></div>
+      <span id="infoEquipe"></span>
+    </div>
+    <div class="cartes" id="cartes"></div>
+  </main>
+
+  <!-- 4. Joueur : mes cotisations -->
+  <main class="ecran" id="ecran-mes-cotisations" hidden>
+    <h1>Mes cotisations</h1>
+    <p id="monCompte"></p>
+    <div class="colonnes">
+      <section class="billet" id="billet">
+        <div class="ligne"><strong id="billetMois"></strong><img src="logo.svg" alt=""></div>
+        <p class="somme"><span id="billetMontant"></span> MAD</p>
+        <hr>
+        <p class="ligne"><span>Référence</span><strong id="billetReference"></strong></p>
+        <p class="ligne"><span>Statut</span><strong id="billetStatut"></strong></p>
+        <p id="billetAide"></p>
+      </section>
+      <section class="bloc large">
+        <table>
+          <thead><tr><th>Mois</th><th>Montant</th><th>Statut</th><th>Détail</th></tr></thead>
+          <tbody id="mesPaiements"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <!-- 5. Admin : équipes et joueurs -->
+  <main class="ecran" id="ecran-equipes" hidden>
+    <div class="ligne">
+      <h1>Équipes et joueurs</h1>
+      <div class="choix">
+        <button class="bouton" id="nouvelleEquipe">Nouvelle équipe</button>
+        <button class="bouton rouge" id="nouveauJoueur">Nouveau joueur</button>
+      </div>
+    </div>
+    <div class="colonnes">
+      <nav class="menu" id="menuEquipes" aria-label="Équipes"></nav>
+      <section class="bloc large">
+        <div class="ligne">
+          <div><h2 id="titreEquipe"></h2><span id="sousTitreEquipe"></span></div>
+          <div class="choix" id="actionsEquipe">
+            <button class="bouton petit" id="modifierEquipe">Modifier l'équipe</button>
+            <button class="bouton petit danger" id="supprimerEquipe">Supprimer l'équipe</button>
+          </div>
+        </div>
+        <div class="filtres">
+          <input id="recherche" type="search" aria-label="Chercher un joueur" placeholder="Chercher un nom ou un numéro…">
+          <select id="filtrePoste" aria-label="Filtrer par poste">
+            <option value="">Tous les postes</option><option>Gardien</option><option>Défenseur</option><option>Milieu</option><option>Attaquant</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Joueur</th><th>N°</th><th>Poste</th><th>Né en</th><th>Actions</th></tr></thead>
+          <tbody id="listeJoueurs"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <!-- 6. Admin : cotisations -->
+  <main class="ecran" id="ecran-cotisations" hidden>
+    <div class="ligne">
+      <h1>Cotisations</h1>
+      <button class="bouton rouge" id="nouvelleCotisation">Nouvelle cotisation</button>
+    </div>
+    <p>Chaque mois, les joueurs payent leur cotisation au club : 800 MAD pour un Junior, 1 000 MAD pour un Senior.</p>
+    <div class="colonnes">
+      <div class="totaux">
+        <section class="total rouge">Reste à encaisser <strong id="reste"></strong> MAD</section>
+        <section class="total vert">Déjà encaissé <strong id="encaisse"></strong> MAD</section>
+      </div>
+      <section class="bloc large">
+        <div class="choix" id="choixStatut"></div>
+        <table>
+          <thead><tr><th>Compte</th><th>Mois</th><th>Montant</th><th>Statut</th></tr></thead>
+          <tbody id="listePaiements"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <!-- Les fenêtres de l'admin. <dialog> est une fenêtre fournie par le navigateur. -->
+  <dialog class="tiroir" id="fenetreJoueur">
+    <form id="formJoueur">
+      <h2 id="titreJoueur"></h2>
+      <input name="id" type="hidden">
+      <label>Nom <input name="nom" autocomplete="off" required></label>
+      <label>Numéro <input name="numero" type="number" min="1" max="99" required></label>
+      <label>Poste <select name="poste"><option>Gardien</option><option>Défenseur</option><option>Milieu</option><option>Attaquant</option></select></label>
+      <label>Année de naissance <input name="anneeNaissance" type="number" placeholder="2010" required></label>
+      <label>Équipe <select name="equipeId" id="equipesPossibles"></select></label>
+      <p class="erreur" role="alert"></p>
+      <div class="choix"><button class="bouton rouge" type="submit">Enregistrer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="tiroir" id="fenetreEquipe">
+    <form id="formEquipe">
+      <h2 id="titreFormEquipe"></h2>
+      <input name="id" type="hidden">
+      <label>Nom de l'équipe <input name="nom" autocomplete="off" required></label>
+      <label>Catégorie <select name="categorie"><option>U15</option><option>U17</option><option>U20</option><option>Senior</option></select></label>
+      <p class="erreur" role="alert"></p>
+      <div class="choix"><button class="bouton rouge" type="submit">Enregistrer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="tiroir" id="fenetreCotisation">
+    <form id="formCotisation">
+      <h2>Nouvelle cotisation</h2>
+      <label>Numéro du compte (le joueur le voit dans « Mes cotisations ») <input name="joueurId" type="number" min="1" required></label>
+      <label>Mois <input name="mois" type="month" placeholder="2027-02" required></label>
+      <label>Montant (MAD) <input name="montant" type="number" min="1" value="1000" required></label>
+      <p class="erreur" role="alert"></p>
+      <div class="choix"><button class="bouton rouge" type="submit">Créer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="fenetreConfirmation">
+    <form method="dialog">
+      <h2 id="question"></h2>
+      <div class="choix"><button class="bouton rouge" value="oui">Supprimer</button><button class="bouton" value="non" autofocus>Annuler</button></div>
+    </form>
+  </dialog>
+
+  <!-- Le modèle d'une carte de joueur. app.js le copie pour chaque joueur. -->
+  <template id="modeleCarte">
+    <article class="carte">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path class="tissu" d="M44 14Q60 22 76 14L98 24 112 50 95 58 91 50V114H29V50L25 58 8 50 22 24Z"/>
+        <path fill="#111514" stroke="#fff" stroke-width="1.6" d="M29 90L41 76 50 84 62 66 72 80 80 73 91 88V114H29Z"/>
+        <path fill="#111514" d="M8 50L25 58 27.4 53 10.6 45ZM112 50L95 58 92.6 53 109.4 45ZM44 14Q60 22 76 14L73 12Q60 18 47 12Z"/>
+        <text class="dos" x="60" y="37"></text><text class="chiffre" x="60" y="80"></text>
+      </svg>
+      <strong class="numero"></strong>
+      <h2 class="nom"></h2>
+      <span class="poste"></span>
+    </article>
+  </template>
+
+  <p id="annonce" role="status"></p>
+</body>
+</html>

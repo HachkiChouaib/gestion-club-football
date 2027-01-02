@@ -13,6 +13,7 @@ Projet cloud native : gestion d'un club de football avec 3 microservices Express
 ```
 code/
   auth-service/        comptes et connexion (3001)
+    public/            le site du club (HTML, CSS, JavaScript)
   equipe-service/      équipes et joueurs (3002)
   paiement-service/    cotisations (3003)
 docker-compose.yml     lance les 3 services avec Docker
@@ -27,6 +28,7 @@ Chaque service a la même organisation :
 - `server.js` : le point d'entrée, il démarre le service.
 - `routes/` : ce que fait le service pour chaque adresse.
 - `data/` : les données, en mémoire.
+- `public/` : le site du club, dans auth-service seulement. Il appelle les 3 services avec le token.
 - `verifierToken.js` : vérifie le token et le rôle (equipe-service et paiement-service).
 - `Dockerfile` : la recette de son image Docker.
 
@@ -54,6 +56,8 @@ node code/equipe-service/server.js
 node code/paiement-service/server.js
 ```
 
+Puis ouvrir http://localhost:3001 dans le navigateur. Sur l'écran de connexion, deux boutons permettent d'entrer comme admin ou comme joueur.
+
 ## Lancer avec Docker
 
 Il faut Docker Desktop, ouvert. Pas besoin d'installer les paquets : chaque conteneur contient déjà tout. Une seule commande, à la racine du projet :
@@ -69,7 +73,7 @@ docker compose ps
 docker compose down
 ```
 
-Les ports sont les mêmes : il faut arrêter les services lancés avec `node` avant.
+Le site est sur http://localhost:3001. Les ports sont les mêmes : il faut arrêter les services lancés avec `node` avant.
 
 ## Lancer avec Kubernetes
 
@@ -102,7 +106,7 @@ kubectl delete -f k8s/
 
 Le projet est hébergé dans le cloud avec Vercel : https://academie-fc-lions.vercel.app
 
-La page d'accueil présente les routes. Le reste est une API : il faut la tester avec Postman ou curl. Les 3 services sont derrière la même adresse. Les données sont en mémoire et peuvent repartir à zéro à tout moment.
+Le site et les 3 services sont derrière la même adresse. Les données sont en mémoire et peuvent repartir à zéro à tout moment.
 
 ## Comptes de démonstration
 
