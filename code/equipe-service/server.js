@@ -2,6 +2,8 @@
 // Microservice autonome, port 3002 : il gère les équipes et les joueurs.
 
 const express = require('express');
+const { db } = require('./data/club');
+const partagerDonnees = require('./partagerDonnees');
 const app = express();
 const PORT = 3002;
 
@@ -19,6 +21,9 @@ app.use((req, res, next) => {
 // express.json() lit le JSON envoyé par le client (POST / PUT).
 // Sans cette ligne, req.body reste vide.
 app.use(express.json());
+
+// En ligne, les copies du service partagent leurs données. Placé avant les routes.
+app.use(partagerDonnees('club', db));
 
 const equipesRoutes = require('./routes/equipes');
 const joueursRoutes = require('./routes/joueurs');

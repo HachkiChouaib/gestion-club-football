@@ -2,6 +2,8 @@
 // Microservice autonome, port 3003 : il gère les cotisations que les joueurs payent au club.
 
 const express = require('express');
+const db = require('./data/paiements');
+const partagerDonnees = require('./partagerDonnees');
 const app = express();
 const PORT = 3003;
 
@@ -19,6 +21,9 @@ app.use((req, res, next) => {
 // express.json() lit le JSON envoyé par le client (POST / PUT).
 // Sans cette ligne, req.body reste vide.
 app.use(express.json());
+
+// En ligne, les copies du service partagent leurs données. Placé avant les routes.
+app.use(partagerDonnees('paiements', db));
 
 const paiementsRoutes = require('./routes/paiements');
 // La route '/mes-paiements' du fichier devient '/paiements/mes-paiements'.

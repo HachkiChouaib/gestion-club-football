@@ -2,6 +2,8 @@
 // Microservice autonome, port 3001 : il gère seulement les comptes et la connexion.
 
 const express = require('express');
+const db = require('./data/comptes');
+const partagerDonnees = require('./partagerDonnees');
 const app = express();
 const PORT = 3001;
 
@@ -13,8 +15,11 @@ app.use(express.static(__dirname + '/public'));
 // Sans cette ligne, req.body reste vide.
 app.use(express.json());
 
+// En ligne, les copies du service partagent leurs comptes. Placé avant les routes.
+app.use(partagerDonnees('comptes', db));
+
 const authRoutes = require('./routes/auth');
-// Les routes sont montées à la racine : POST /register et POST /login.
+// Les routes sont montées à la racine : POST /register, POST /login et GET /comptes.
 app.use('/', authRoutes);
 
 // 404 : aucune route n'a répondu (URL inconnue). Placé après toutes les routes.
