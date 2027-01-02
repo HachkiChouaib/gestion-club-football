@@ -28,9 +28,16 @@ Chaque service a la même organisation :
 - `server.js` : le point d'entrée, il démarre le service.
 - `routes/` : ce que fait le service pour chaque adresse.
 - `data/` : les données, en mémoire.
-- `public/` : le site du club, dans auth-service seulement. Il appelle les 3 services avec le token.
-- `verifierToken.js` : vérifie le token et le rôle (equipe-service et paiement-service).
+- `verifierToken.js` : vérifie le token et le rôle.
+- `partagerDonnees.js` : pour la version en ligne seulement (voir plus bas).
 - `Dockerfile` : la recette de son image Docker.
+
+Le site du club est dans `code/auth-service/public/`. Il appelle les 3 services avec le token :
+
+- `index.html` et `style.css` : les écrans et leur apparence.
+- `app.js` : la connexion, les appels aux 3 services et les tableaux.
+- `animation.js` : choisit la scène 3D à montrer (stade, maillot, fiche d'un joueur).
+- `stade3d.js` : les décors 3D de la maquette, avec la bibliothèque Three.js.
 
 ## Lancer le projet
 
@@ -106,7 +113,9 @@ kubectl delete -f k8s/
 
 Le projet est hébergé dans le cloud avec Vercel : https://academie-fc-lions.vercel.app
 
-Le site et les 3 services sont derrière la même adresse. Les données sont en mémoire et peuvent repartir à zéro à tout moment.
+Le site et les 3 services sont derrière la même adresse.
+
+Vercel lance plusieurs copies de chaque service, et chaque copie a sa propre mémoire. `partagerDonnees.js` leur fait partager les mêmes données, avec le cache de Vercel. Ce n'est pas une base de données : chaque nouvelle mise en ligne repart des données de départ.
 
 ## Comptes de démonstration
 
@@ -125,6 +134,7 @@ Toutes les routes, sauf `/register` et `/login`, exigent le header `Authorizatio
 | --- | --- | --- | --- |
 | POST | /register | `{ nom, email, motDePasse, role }` | 201, le compte sans mot de passe |
 | POST | /login | `{ email, motDePasse }` | 200, `{ token }` valable 1 heure |
+| GET | /comptes | aucun, token admin | 200, tous les comptes sans les mots de passe |
 
 ### equipe-service (3002)
 
@@ -178,6 +188,7 @@ Pour tester à la main, importer `academie.postman_collection.json` dans Postman
 
 ## Limites connues
 
-- Les données sont en mémoire : elles repartent à zéro au redémarrage.
+- Les données sont en mémoire : elles repartent à zéro au redémarrage. Un nouveau compte s'ajoute au tableau `db.comptes`, pas dans le fichier `data/comptes.js`.
+- En ligne, deux changements au même instant peuvent s'écraser. La solution serait une vraie base de données.
 - `/register` accepte `role: "admin"`, comme demandé dans l'énoncé. Dans un vrai projet, seul un admin pourrait créer un autre admin.
 - La clé JWT a une valeur de développement. En production, définir `JWT_SECRET` dans les 3 services.
