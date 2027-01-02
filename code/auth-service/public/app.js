@@ -165,15 +165,22 @@ function dessiner() {
   if (utilisateur.role === 'admin') {
     dessinerEquipes();
     dessinerCotisations();
-    remplir('listeComptes', comptes.map(c => ligne(c.id, c.nom, c.email, c.role,
-      c.role === 'joueur' ? bouton('Nouveau mot de passe', 'bouton petit', () => ouvrirMotDePasse(c)) : '')));
+    dessinerComptes();
   } else {
     dessinerEffectif();
     dessinerMesCotisations();
   }
 }
 
+// Le lien entre les services : compteId, l'id du compte, est gardé dans chaque joueur.
+const joueurDuCompte = id => joueurs.find(j => j.compteId === id);
+const nomEquipe = joueur => equipes.find(e => e.id === joueur.equipeId)?.nom;
+
 function dessinerEffectif() {
+  const moi = joueurDuCompte(utilisateur.id);
+  el('maPlace').textContent = moi
+    ? 'Tu joues en ' + nomEquipe(moi) + ', avec le numéro ' + moi.numero + '.'
+    : 'Ton compte est créé. L\'admin du club va maintenant t\'affecter à une équipe.';
   const possibles = equipes.filter(e => groupeDe(e) === groupe);
   const equipe = possibles.find(e => e.id === equipeId) || possibles[0];
   remplir('choixGroupe', ['Junior', 'Senior'].map(g =>
@@ -279,11 +286,34 @@ function dessinerCotisations() {
   remplir('listePaiements', visibles.length ? visibles.map(p =>
     ligne(nomCompte(p.joueurId), moisEnTexte(p.mois), argent(p.montant) + ' MAD', p.statut === 'payé'
       ? creer('span', 'etiquette', 'Payé au club')
-      : bouton('Marquer payé', 'bouton petit rouge', evenement => marquerPaye(p, evenement.target)))
+      : creer('div', 'choix',
+        bouton('Marquer payé', 'bouton petit rouge', evenement => marquerPaye(p, evenement.target)),
+        bouton('Modifier', 'bouton petit', () => ouvrirCotisation(p)),
+        bouton('Supprimer', 'bouton petit danger', () => supprimer('la cotisation de ' + nomCompte(p.joueurId), PAIEMENT + '/paiements/' + p.id, () => paiements = paiements.filter(x => x !== p)))))
   ) : [ligne('Aucune cotisation.')]);
 }
 
+function dessinerComptes() {
+  remplir('listeComptes', [...comptes].sort((a, b) => a.id - b.id).map(c => {
+    if (c.role === 'admin') return ligne(c.id, c.nom, c.email, c.role, '', '');
+    const joueur = joueurDuCompte(c.id);
+    return ligne(c.id, c.nom, c.email, c.role,
+      joueur ? nomEquipe(joueur) : bouton('Affecter à une équipe', 'bouton petit rouge', () => ouvrirJoueur(null, c.id)),
+      creer('div', 'choix',
+        bouton('Modifier', 'bouton petit', () => ouvrirFenetre('fenetreCompte', c)),
+        bouton('Mot de passe', 'bouton petit', () => ouvrirMotDePasse(c)),
+        bouton('Supprimer', 'bouton petit danger', () => supprimerCompte(c))));
+  }));
+}
+
 // ---------- Actions de l'admin ----------
+
+// Un compte encore utilisé ne se supprime pas : il resterait un joueur ou une dette sans propriétaire.
+function supprimerCompte(c) {
+  if (joueurDuCompte(c.id)) return annoncer(c.nom + ' est dans une équipe : supprime d\'abord le joueur.');
+  if (paiements.some(p => p.joueurId === c.id && p.statut !== 'payé')) return annoncer(c.nom + ' a une cotisation à payer.');
+  supprimer(c.nom, '/comptes/' + c.id, () => comptes = comptes.filter(x => x !== c));
+}
 
 // ranger : remplace l'élément qui a le même id, ou l'ajoute s'il est nouveau.
 const ranger = (liste, element) => [...liste.filter(x => x.id !== element.id), element];
@@ -324,15 +354,20 @@ function ouvrirFenetre(idFenetre, valeurs) {
   const form = el(idFenetre).querySelector('form');
   form.reset();
   form.querySelector('.erreur').textContent = '';
-  for (const champ in valeurs) form.elements[champ].value = valeurs[champ];
+  for (const champ in valeurs) if (form.elements[champ]) form.elements[champ].value = valeurs[champ];
   el(idFenetre).showModal();
 }
 
-// Sans joueur, le formulaire sert à en créer un. Avec un joueur, il sert à le modifier.
-function ouvrirJoueur(joueur) {
-  el('titreJoueur').textContent = joueur ? 'Modifier le joueur' : 'Nouveau joueur';
+// Sans joueur, le formulaire affecte un compte à une équipe. Avec un joueur, il sert à le modifier.
+// On choisit le joueur parmi les personnes inscrites qui n'ont pas encore d'équipe.
+function ouvrirJoueur(joueur, compteId) {
+  const libres = comptes.filter(c => c.role === 'joueur' && (!joueurDuCompte(c.id) || c.id === joueur?.compteId));
+  if (!libres.length) return annoncer('Tous les inscrits ont déjà une équipe. Le nouveau joueur doit d\'abord créer son compte.');
+  if (!equipes.length) return annoncer('Crée d\'abord une équipe.');
+  el('titreJoueur').textContent = joueur ? 'Modifier le joueur' : 'Affecter un joueur';
+  remplir('comptesLibres', libres.map(c => new Option(c.nom + ' (compte n° ' + c.id + ')', c.id)));
   remplir('equipesPossibles', equipes.map(e => new Option(e.nom + ' (' + e.categorie + ')', e.id)));
-  ouvrirFenetre('fenetreJoueur', joueur || { id: '', equipeId: equipeId || equipes[0]?.id });
+  ouvrirFenetre('fenetreJoueur', joueur || { id: '', compteId: compteId || libres[0].id, equipeId: equipeId || equipes[0].id });
 }
 
 function ouvrirEquipe(equipe) {
@@ -340,9 +375,10 @@ function ouvrirEquipe(equipe) {
   ouvrirFenetre('fenetreEquipe', equipe || { id: '' });
 }
 
-function ouvrirCotisation() {
+function ouvrirCotisation(paiement) {
+  el('titreCotisation').textContent = paiement ? 'Modifier la cotisation' : 'Nouvelle cotisation';
   remplir('comptesPossibles', comptes.filter(c => c.role === 'joueur').map(c => new Option(c.nom + ' (compte n° ' + c.id + ')', c.id)));
-  ouvrirFenetre('fenetreCotisation', {});
+  ouvrirFenetre('fenetreCotisation', paiement || { id: '' });
 }
 
 function ouvrirMotDePasse(compte) {
@@ -380,9 +416,10 @@ brancher('formInscription', async valeurs => {
   await connecter(valeurs); // le compte est créé : on entre directement
 });
 
-brancher('formJoueur', async ({ id, nom, poste, numero, anneeNaissance, equipeId: equipe }) => {
+brancher('formJoueur', async ({ id, compteId, poste, numero, anneeNaissance, equipeId: equipe }) => {
+  const { nom } = comptes.find(c => c.id === Number(compteId)); // le nom vient du compte
   // Un formulaire donne du texte. Le service attend des nombres.
-  const corps = { nom, poste, numero: Number(numero), anneeNaissance: Number(anneeNaissance), equipeId: Number(equipe) };
+  const corps = { compteId: Number(compteId), nom, poste, numero: Number(numero), anneeNaissance: Number(anneeNaissance), equipeId: Number(equipe) };
   const joueur = await enregistrer(EQUIPE + '/joueurs', id, corps);
   joueurs = ranger(joueurs, joueur);
   dessiner();
@@ -397,11 +434,21 @@ brancher('formEquipe', async ({ id, nom, categorie }) => {
   annoncer(equipe.nom + ' : enregistrée.');
 });
 
-brancher('formCotisation', async ({ joueurId, mois, montant }) => {
+brancher('formCotisation', async ({ id, joueurId, mois, montant }) => {
   const corps = { joueurId: Number(joueurId), mois, montant: Number(montant) };
-  paiements = ranger(paiements, await appel(PAIEMENT + '/paiements', 'POST', corps));
+  paiements = ranger(paiements, await enregistrer(PAIEMENT + '/paiements', id, corps));
   dessiner();
-  annoncer('Cotisation créée.');
+  annoncer('Cotisation enregistrée.');
+});
+
+brancher('formCompte', async ({ id, nom, email }) => {
+  const compte = await appel('/comptes/' + id, 'PUT', { nom, email });
+  comptes = ranger(comptes, compte);
+  // Le nom est aussi dans equipe-service : on le change aux deux endroits.
+  const joueur = joueurDuCompte(compte.id);
+  if (joueur) joueurs = ranger(joueurs, await appel(EQUIPE + '/joueurs/' + joueur.id, 'PUT', { ...joueur, nom: compte.nom }));
+  dessiner();
+  annoncer(compte.nom + ' : enregistré.');
 });
 
 brancher('formMotDePasse', async ({ id, motDePasse }) => {
@@ -433,7 +480,7 @@ el('essaiJoueur').onclick = () => essayer('karim@academie.ma', 'joueur123');
 el('deconnexion').onclick = fermerSession;
 el('nouveauJoueur').onclick = () => ouvrirJoueur();
 el('nouvelleEquipe').onclick = () => ouvrirEquipe();
-el('nouvelleCotisation').onclick = ouvrirCotisation;
+el('nouvelleCotisation').onclick = () => ouvrirCotisation();
 el('modifierEquipe').onclick = () => ouvrirEquipe(equipes.find(e => e.id === equipeId));
 el('supprimerEquipe').onclick = () => supprimer(el('titreEquipe').textContent, EQUIPE + '/equipes/' + equipeId,
   () => equipes = equipes.filter(e => e.id !== equipeId));

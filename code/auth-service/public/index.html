@@ -170,6 +170,7 @@
       <h1>L'effectif</h1>
       <div class="choix" id="choixGroupe"></div>
     </div>
+    <p id="maPlace"></p>
     <div class="bloc ligne">
       <div class="choix" id="choixEquipe"></div>
       <span id="infoEquipe"></span>
@@ -257,10 +258,10 @@
   <!-- 7. Admin : les comptes. C'est le tableau db.comptes de auth-service, sans les mots de passe. -->
   <main class="ecran" id="ecran-comptes" hidden>
     <h1>Comptes</h1>
-    <p>Chaque inscription ajoute un compte ici. Les mots de passe ne sont jamais envoyés.</p>
+    <p>Chaque inscription ajoute un compte ici. Affecte ensuite le joueur à une équipe.</p>
     <section class="bloc large">
       <table>
-        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Mot de passe oublié</th></tr></thead>
+        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Équipe</th><th>Actions</th></tr></thead>
         <tbody id="listeComptes"></tbody>
       </table>
     </section>
@@ -287,7 +288,7 @@
     <form id="formJoueur">
       <h2 id="titreJoueur"></h2>
       <input name="id" type="hidden">
-      <label>Nom <input name="nom" autocomplete="off" required></label>
+      <label>Compte du joueur <select name="compteId" id="comptesLibres" required></select></label>
       <label>Numéro <input name="numero" type="number" min="1" max="99" required></label>
       <label>Poste <select name="poste"><option>Gardien</option><option>Défenseur</option><option>Milieu</option><option>Attaquant</option></select></label>
       <label>Année de naissance <input name="anneeNaissance" type="number" placeholder="2010" required></label>
@@ -310,12 +311,24 @@
 
   <dialog class="tiroir" id="fenetreCotisation">
     <form id="formCotisation">
-      <h2>Nouvelle cotisation</h2>
+      <h2 id="titreCotisation"></h2>
+      <input name="id" type="hidden">
       <label>Joueur <select name="joueurId" id="comptesPossibles" required></select></label>
       <label>Mois <input name="mois" type="month" placeholder="2027-02" required></label>
       <label>Montant (MAD) <input name="montant" type="number" min="1" value="1000" required></label>
       <p class="erreur" role="alert"></p>
-      <div class="choix"><button class="bouton rouge" type="submit">Créer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
+      <div class="choix"><button class="bouton rouge" type="submit">Enregistrer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="tiroir" id="fenetreCompte">
+    <form id="formCompte">
+      <h2>Modifier le compte</h2>
+      <input name="id" type="hidden">
+      <label>Nom <input name="nom" autocomplete="off" required></label>
+      <label>Email <input name="email" type="email" autocomplete="off" required></label>
+      <p class="erreur" role="alert"></p>
+      <div class="choix"><button class="bouton rouge" type="submit">Enregistrer</button><button class="bouton" type="button" data-fermer>Fermer</button></div>
     </form>
   </dialog>
 

@@ -24,6 +24,8 @@ node server.js
 | POST | /register | Crée un compte (rôle `admin` ou `joueur`) |
 | POST | /login | Se connecte, renvoie un token JWT valable 1 heure |
 | GET | /comptes | Liste des comptes, sans les mots de passe. Admin seulement, avec le header `Authorization: Bearer <token>` |
+| PUT | /comptes/:id | Corrige le nom ou l'email d'un joueur. Admin seulement |
+| DELETE | /comptes/:id | Supprime le compte d'un joueur. Admin seulement |
 | PUT | /comptes/:id/mot-de-passe | Mot de passe oublié : l'admin en donne un nouveau au joueur. Admin seulement |
 
 ## Codes d'erreur

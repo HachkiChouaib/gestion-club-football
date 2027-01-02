@@ -29,7 +29,7 @@ Toutes les routes exigent le header `Authorization: Bearer <token>`.
 | DELETE | /equipes/:id | admin | Supprime une équipe, si elle est vide |
 | GET | /joueurs | connecté | Tous les joueurs (filtre `?equipeId=1`) |
 | GET | /joueurs/:id | connecté | Un joueur |
-| POST | /joueurs | admin | Ajoute un joueur |
+| POST | /joueurs | admin | Affecte un compte à une équipe (`compteId` obligatoire) |
 | PUT | /joueurs/:id | admin | Modifie un joueur |
 | DELETE | /joueurs/:id | admin | Supprime un joueur |
 
@@ -37,7 +37,7 @@ Toutes les routes exigent le header `Authorization: Bearer <token>`.
 
 | Code | Quand |
 | --- | --- |
-| 400 | Champ faux, numéro déjà pris ou joueur trop âgé pour la catégorie |
+| 400 | Champ faux, joueur sans compte, compte déjà dans une équipe, numéro déjà pris ou joueur trop âgé pour la catégorie |
 | 401 | Token absent, faux ou expiré |
 | 403 | Le rôle n'est pas admin |
 | 404 | Équipe ou joueur introuvable |
@@ -49,7 +49,7 @@ Se connecter sur auth-service (3001) pour recevoir un token, puis, dans un termi
 
 ```bash
 curl http://localhost:3002/joueurs -H "Authorization: Bearer <token>"
-curl -X POST http://localhost:3002/joueurs -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"nom":"Amine Skalli","numero":7,"poste":"Milieu","anneeNaissance":2011,"equipeId":3}'
+curl -X POST http://localhost:3002/joueurs -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"compteId":6,"nom":"Amine Skalli","numero":7,"poste":"Milieu","anneeNaissance":2011,"equipeId":3}'
 ```
 
 La deuxième commande demande un token admin.

@@ -136,6 +136,27 @@
               "raw": "{\n  \"motDePasse\": \"joueur123\"\n}"
             }
           }
+        },
+        {
+          "name": "Admin corrige le compte 6",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3001/comptes/6",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"email\": \"hamza@academie.ma\"\n}"
+            }
+          }
         }
       ]
     },
@@ -180,7 +201,7 @@
             "url": "http://localhost:3002/joueurs",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
+              "raw": "{\n  \"compteId\": 6,\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
             }
           }
         },
@@ -201,7 +222,7 @@
             "url": "http://localhost:3002/joueurs",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
+              "raw": "{\n  \"compteId\": 6,\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
             }
           }
         },
@@ -222,7 +243,7 @@
             "url": "http://localhost:3002/joueurs/5",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 8,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
+              "raw": "{\n  \"compteId\": 6,\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 8,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 1\n}"
             }
           }
         },
@@ -256,7 +277,7 @@
             "url": "http://localhost:3002/joueurs",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 3\n}"
+              "raw": "{\n  \"compteId\": 6,\n  \"nom\": \"Hamza Idrissi\",\n  \"numero\": 6,\n  \"poste\": \"Milieu\",\n  \"anneeNaissance\": 2003,\n  \"equipeId\": 3\n}"
             }
           }
         },
@@ -417,6 +438,53 @@
               }
             ],
             "url": "http://localhost:3003/paiements/2/payer"
+          }
+        },
+        {
+          "name": "Admin corrige la cotisation 3",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://localhost:3003/paiements/3",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"joueurId\": 2,\n  \"mois\": \"2027-02\",\n  \"montant\": 900\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin supprime la cotisation 3",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3003/paiements/3"
+          }
+        },
+        {
+          "name": "Admin supprime le compte 6",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3001/comptes/6"
           }
         }
       ]

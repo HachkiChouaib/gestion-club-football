@@ -51,6 +51,14 @@ function verifie(titre, condition) {
   await appel('le compte d\'un admin est protégé', 403, 'PUT', AUTH + '/comptes/1/mot-de-passe', { token: admin, corps: nouveau });
   await appel('l\'admin donne un nouveau mot de passe', 200, 'PUT', oubli, { token: admin, corps: nouveau });
   await appel('l\'ancien mot de passe est refusé', 401, 'POST', AUTH + '/login', { corps: { email, motDePasse: 'secret123' } });
+  await appel('un joueur ne modifie pas un compte', 403, 'PUT', AUTH + '/comptes/' + compte.id, { token: joueur, corps: { nom: 'Test', email } });
+  await appel('email d\'un autre compte', 409, 'PUT', AUTH + '/comptes/' + compte.id, { token: admin, corps: { nom: 'Test', email: 'karim@academie.ma' } });
+  const corrige = await appel('modifier un compte', 200, 'PUT', AUTH + '/comptes/' + compte.id, { token: admin, corps: { nom: 'Test Corrigé', email } });
+  verifie('le nom est changé', corrige.nom === 'Test Corrigé' && corrige.id === compte.id);
+  await appel('le compte d\'un admin ne se supprime pas', 403, 'DELETE', AUTH + '/comptes/1', { token: admin });
+  const passager = await appel('inscription d\'un autre joueur', 201, 'POST', AUTH + '/register', { corps: { nom: 'Passager', email: 'p' + email, motDePasse: 'secret123' } });
+  await appel('supprimer un compte', 204, 'DELETE', AUTH + '/comptes/' + passager.id, { token: admin });
+  await appel('compte déjà supprimé', 404, 'DELETE', AUTH + '/comptes/' + passager.id, { token: admin });
   await appel('le nouveau marche', 200, 'POST', AUTH + '/login', { corps: { email, ...nouveau } });
 
   console.log('\n--- equipe-service (3002)');
@@ -58,9 +66,11 @@ function verifie(titre, condition) {
   await appel('token modifié', 401, 'GET', EQUIPE + '/joueurs', { token: joueur.slice(0, -4) + 'aaaa' });
   await appel('un joueur peut lire', 200, 'GET', EQUIPE + '/joueurs', { token: joueur });
   const equipe = await appel('créer une équipe', 201, 'POST', EQUIPE + '/equipes', { token: admin, corps: { nom: 'Test U15 ' + Date.now(), categorie: 'U15' } });
-  const j = { nom: 'Amine Skalli', numero: 2, poste: 'Défenseur', anneeNaissance: 2013, equipeId: equipe.id };
+  const j = { nom: 'Amine Skalli', numero: 2, poste: 'Défenseur', anneeNaissance: 2013, equipeId: equipe.id, compteId: compte.id };
   await appel('un joueur ne peut pas créer', 403, 'POST', EQUIPE + '/joueurs', { token: joueur, corps: j });
   const cree = await appel('créer un joueur', 201, 'POST', EQUIPE + '/joueurs', { token: admin, corps: j });
+  await appel('pas de joueur sans compte', 400, 'POST', EQUIPE + '/joueurs', { token: admin, corps: { ...j, numero: 4, compteId: undefined } });
+  await appel('un compte = un seul joueur', 400, 'POST', EQUIPE + '/joueurs', { token: admin, corps: { ...j, numero: 4 } });
   await appel('numéro déjà pris', 400, 'POST', EQUIPE + '/joueurs', { token: admin, corps: { ...j, nom: 'Autre' } });
   await appel('trop âgé pour U15', 400, 'POST', EQUIPE + '/joueurs', { token: admin, corps: { ...j, numero: 3, anneeNaissance: 2005 } });
   const change = await appel('modifier un joueur', 200, 'PUT', `${EQUIPE}/joueurs/${cree.id}`, { token: admin, corps: { ...j, numero: 7 } });
@@ -89,10 +99,17 @@ function verifie(titre, condition) {
   await appel('même mois deux fois', 409, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 800 } });
   await appel('mois faux', 400, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: 2, mois: '2027-13', montant: 800 } });
   await appel('mois dans un tableau', 400, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: 2, mois: ['2027-01'], montant: 800 } });
+  const juste = await appel('corriger une cotisation', 200, 'PUT', PAIEMENT + '/paiements/' + p.id, { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 900 } });
+  verifie('le montant est changé, elle reste à payer', juste.montant === 900 && juste.statut === 'à payer');
   await appel('un joueur ne peut pas marquer payé', 403, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: joueur });
   const paye = await appel('marquer payé', 200, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: admin });
   verifie('statut payé avec une date', paye.statut === 'payé' && Boolean(paye.datePaiement));
   await appel('déjà payé', 409, 'PUT', `${PAIEMENT}/paiements/${p.id}/payer`, { token: admin });
+
+  await appel('une cotisation payée ne change plus', 409, 'PUT', PAIEMENT + '/paiements/' + p.id, { token: admin, corps: { joueurId: compte.id, mois: '2027-02', montant: 1 } });
+  await appel('une cotisation payée ne se supprime pas', 409, 'DELETE', PAIEMENT + '/paiements/' + p.id, { token: admin });
+  const erreur = await appel('créer une cotisation par erreur', 201, 'POST', PAIEMENT + '/paiements', { token: admin, corps: { joueurId: compte.id, mois: '2027-03', montant: 800 } });
+  await appel('la supprimer', 204, 'DELETE', PAIEMENT + '/paiements/' + erreur.id, { token: admin });
 
   console.log(`\n${ok} réussis, ${rate} ratés`);
   process.exit(rate ? 1 : 0);

@@ -117,12 +117,22 @@ Le site et les 3 services sont derrière la même adresse.
 
 Vercel lance plusieurs copies de chaque service, et chaque copie a sa propre mémoire. `partagerDonnees.js` leur fait partager les mêmes données, avec le cache de Vercel. Ce n'est pas une base de données : chaque nouvelle mise en ligne repart des données de départ.
 
+## La logique du club
+
+1. La personne crée son compte (auth-service).
+2. L'admin affecte ce compte à une équipe (equipe-service). Le joueur garde l'id du compte dans `compteId` : pas de joueur sans compte, et un compte = un seul joueur.
+3. L'admin crée les cotisations du joueur, puis les marque payées (paiement-service). Une cotisation payée ne change plus.
+4. Le joueur se connecte : il voit son équipe et ses propres cotisations.
+
+Sur le site, l'admin ne peut pas supprimer un compte qui est encore dans une équipe ou qui a une cotisation à payer.
+
 ## Comptes de démonstration
 
 | Email | Mot de passe | Rôle |
 | --- | --- | --- |
 | admin@academie.ma | admin123 | admin |
 | karim@academie.ma | joueur123 | joueur |
+| anas@academie.ma, nabil@academie.ma, zakaria@academie.ma | joueur123 | joueur |
 
 ## Routes
 
@@ -135,6 +145,8 @@ Toutes les routes, sauf `/register` et `/login`, exigent le header `Authorizatio
 | POST | /register | `{ nom, email, motDePasse, role }` | 201, le compte sans mot de passe |
 | POST | /login | `{ email, motDePasse }` | 200, `{ token }` valable 1 heure |
 | GET | /comptes | aucun, token admin | 200, tous les comptes sans les mots de passe |
+| PUT | /comptes/:id | `{ nom, email }`, token admin | 200, le compte corrigé |
+| DELETE | /comptes/:id | aucun, token admin | 204, le compte du joueur est supprimé |
 | PUT | /comptes/:id/mot-de-passe | `{ motDePasse }`, token admin | 200, nouveau mot de passe pour un joueur qui a oublié le sien |
 
 ### equipe-service (3002)
@@ -143,7 +155,7 @@ Toutes les routes, sauf `/register` et `/login`, exigent le header `Authorizatio
 | --- | --- | --- | --- |
 | GET | /joueurs | connecté | Liste (filtre `?equipeId=1`) |
 | GET | /joueurs/:id | connecté | Un joueur |
-| POST | /joueurs | admin | Ajoute `{ nom, numero, poste, anneeNaissance, equipeId }` |
+| POST | /joueurs | admin | Affecte un compte à une équipe `{ compteId, nom, numero, poste, anneeNaissance, equipeId }` |
 | PUT | /joueurs/:id | admin | Modifie |
 | DELETE | /joueurs/:id | admin | Supprime |
 | GET | /equipes | connecté | Liste (filtre `?categorie=U17`) |
@@ -161,6 +173,8 @@ Règle des catégories : un joueur plus jeune peut jouer plus haut, un joueur tr
 | GET | /paiements/mes-paiements | connecté | Mes cotisations seulement |
 | GET | /paiements | admin | Toutes les cotisations |
 | POST | /paiements | admin | Crée `{ joueurId, mois, montant }`, statut « à payer » |
+| PUT | /paiements/:id | admin | Corrige une cotisation à payer |
+| DELETE | /paiements/:id | admin | Supprime une cotisation à payer |
 | PUT | /paiements/:id/payer | admin | Marque la cotisation « payé » |
 
 ## Tester
@@ -189,6 +203,7 @@ Pour tester à la main, importer `academie.postman_collection.json` dans Postman
 
 ## Limites connues
 
+- Les services ne s'appellent pas entre eux : equipe-service et paiement-service ne vérifient pas que le compte existe. C'est le site qui propose seulement les comptes inscrits.
 - Les données sont en mémoire : elles repartent à zéro au redémarrage. Un nouveau compte s'ajoute au tableau `db.comptes`, pas dans le fichier `data/comptes.js`.
 - En ligne, si deux personnes changent les mêmes données dans les 2 mêmes secondes, un changement peut se perdre. La solution serait une vraie base de données.
 - `/register` accepte `role: "admin"`, comme demandé dans l'énoncé. Dans un vrai projet, seul un admin pourrait créer un autre admin.
