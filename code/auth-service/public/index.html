@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="animation.js" defer></script>
 </head>
 <body>
   <!-- Une seule page HTML. app.js montre un écran à la fois, selon le rôle. -->
@@ -20,20 +21,103 @@
       <a href="#mes-cotisations" data-role="joueur">Mes cotisations</a>
       <a href="#equipes" data-role="admin">Équipes et joueurs</a>
       <a href="#cotisations" data-role="admin">Cotisations</a>
+      <a href="#comptes" data-role="admin">Comptes</a>
       <button id="deconnexion">Se déconnecter</button>
     </nav>
   </header>
 
-  <!-- 1. Accueil -->
-  <main class="ecran accueil" id="ecran-accueil" hidden>
-    <div class="haut">
-      <a class="marque" href="#"><img src="logo.svg" alt="">Académie FC Lions</a>
-      <a class="bouton" href="#connexion">Se connecter</a>
+  <!-- 1. Accueil : la visite du stade en 3D. La toile (canvas) reste fixe, et les textes défilent dessus.
+       Plus on descend dans la page, plus la caméra avance. Classe "film" : les textes sont cachés pendant le film. -->
+  <main class="ecran visite film" id="ecran-accueil" hidden>
+    <button class="bouton noir" id="passerFilm">Passer le film</button>
+    <header class="titres">
+      <a class="marque" href="#"><img src="logo.svg" alt=""><span>Académie FC Lions</span></a>
+      <nav class="choix"><a class="bouton noir" href="#maillot">Le maillot</a><a class="bouton" href="#connexion">Se connecter</a></nav>
+    </header>
+    <canvas role="img" aria-label="Le maillot rouge et noir du club, au centre d'un stade plein, la nuit"></canvas>
+    <div class="titres scenes">
+      <section>
+        <h1>Tout<br>le club<br>joue ici</h1>
+        <p>Juniors U15, U17 et U20, puis Seniors. Les équipes, les joueurs et les cotisations, au même endroit.</p>
+        <div class="choix"><a class="bouton rouge" href="#inscription">Rejoindre l'académie</a><button class="bouton noir" id="voirFilm">Voir le film</button></div>
+      </section>
+      <section class="droite">
+        <form class="flocage">
+          <h2>Mets ton<br>nom dans<br>le dos</h2>
+          <div class="champs">
+            <label>Nom <input name="nom" maxlength="14" autocomplete="off" spellcheck="false"></label>
+            <label>Numéro <input name="numero" inputmode="numeric" maxlength="2" autocomplete="off" value="10"></label>
+          </div>
+          <div class="choix" role="radiogroup" aria-label="Couleur du maillot">
+            <label class="tenue"><input type="radio" name="tenue" value="rouge" checked>Domicile</label>
+            <label class="tenue"><input type="radio" name="tenue" value="blanc">Extérieur</label>
+            <label class="tenue"><input type="radio" name="tenue" value="vert">Gardien</label>
+          </div>
+        </form>
+      </section>
+      <section class="haut">
+        <h2>Du gardien à l'attaquant</h2>
+      </section>
+      <section>
+        <h2>De l'U15<br>à l'équipe<br>première</h2>
+        <p><strong>Junior.</strong> U15, U17 et U20 : chacun joue dans sa catégorie d'âge, ou plus haut s'il est prêt.</p>
+        <p><strong>Senior.</strong> L'équipe première de l'académie.</p>
+      </section>
+      <section>
+        <h2 class="grand">À toi<br>de jouer</h2>
+        <a class="bouton rouge" href="#inscription">Rejoindre l'académie</a>
+        <small>Projet de formation. Sans lien avec une fédération ou une équipe nationale.</small>
+      </section>
     </div>
-    <h1>Tout<br>le club<br>joue ici</h1>
-    <p>Juniors U15, U17 et U20, puis Seniors. Les équipes, les joueurs et les cotisations, au même endroit.</p>
-    <a class="bouton rouge" href="#inscription">Rejoindre l'académie</a>
-    <small>Projet de formation. Sans lien avec une fédération ou une équipe nationale.</small>
+  </main>
+
+  <!-- 1 bis. Le maillot en 3D : de près, puis toute l'équipe, puis à ton nom -->
+  <main class="ecran visite" id="ecran-maillot" hidden>
+    <header>
+      <a class="marque" href="#"><img src="logo.svg" alt=""><span>Académie FC Lions</span></a>
+      <nav class="choix"><a class="bouton noir" href="#">Le stade</a><a class="bouton rouge" href="#connexion">Se connecter</a></nav>
+    </header>
+    <canvas role="img" aria-label="Les maillots de l'académie en 3D : le logo, le tissu, le numéro, puis la ligne des joueurs vue de dos"></canvas>
+    <div class="scenes">
+      <section>
+        <h1>Le maillot<br>de l'académie</h1>
+        <p>Rouge, noir, et le lion côté cœur.</p>
+      </section>
+      <section class="droite">
+        <div>
+          <h2>L'Atlas<br>dans le tissu</h2>
+          <p>Les sommets font le tour du maillot, du devant jusqu'au dos.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Un numéro,<br>un joueur</h2>
+        <p>Dans une équipe, personne d'autre ne porte le tien.</p>
+      </section>
+      <section class="jour haut">
+        <h2>L'équipe dans le dos</h2>
+      </section>
+      <section class="jour"></section>
+      <section class="jour">
+        <form class="flocage">
+          <h2>À ton nom</h2>
+          <div class="champs">
+            <label>Nom <input name="nom" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ex. HACHKI"></label>
+            <label>Numéro <input name="numero" inputmode="numeric" maxlength="2" autocomplete="off" value="26"></label>
+          </div>
+          <div class="choix" role="radiogroup" aria-label="Couleur du maillot">
+            <label class="tenue"><input type="radio" name="tenue" value="rouge" checked>Domicile</label>
+            <label class="tenue"><input type="radio" name="tenue" value="blanc">Extérieur</label>
+            <label class="tenue"><input type="radio" name="tenue" value="vert">Gardien</label>
+          </div>
+          <p class="souris">Glisse sur le maillot pour le tourner.</p>
+        </form>
+      </section>
+      <section class="bas">
+        <h2>Une académie, quatre catégories</h2>
+        <p>U15, U17, U20 et Senior</p>
+        <a class="bouton rouge" href="#inscription">Rejoindre l'académie</a>
+      </section>
+    </div>
   </main>
 
   <!-- 2. Connexion et inscription -->
@@ -156,14 +240,42 @@
       <section class="bloc large">
         <div class="choix" id="choixStatut"></div>
         <table>
-          <thead><tr><th>Compte</th><th>Mois</th><th>Montant</th><th>Statut</th></tr></thead>
+          <thead><tr><th>Joueur</th><th>Mois</th><th>Montant</th><th>Statut</th></tr></thead>
           <tbody id="listePaiements"></tbody>
         </table>
       </section>
     </div>
   </main>
 
-  <!-- Les fenêtres de l'admin. <dialog> est une fenêtre fournie par le navigateur. -->
+  <!-- 7. Admin : les comptes. C'est le tableau db.comptes de auth-service, sans les mots de passe. -->
+  <main class="ecran" id="ecran-comptes" hidden>
+    <h1>Comptes</h1>
+    <p>Chaque inscription ajoute un compte ici. Les mots de passe ne sont jamais envoyés.</p>
+    <section class="bloc large">
+      <table>
+        <thead><tr><th>N°</th><th>Nom</th><th>Email</th><th>Rôle</th></tr></thead>
+        <tbody id="listeComptes"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- La fiche d'un joueur : son maillot en 3D, en plein écran. <dialog> est une fenêtre fournie par le navigateur. -->
+  <dialog class="fiche" id="fiche" aria-labelledby="ficheNom">
+    <canvas role="img" aria-label="Le maillot du joueur, en 3D dans le stade"></canvas>
+    <div>
+      <button class="bouton" data-fermer>Fermer</button>
+      <section>
+        <strong class="numero" id="ficheNumero"></strong>
+        <h2 id="ficheNom"></h2>
+        <p id="ficheTexte"></p>
+        <p id="ficheEtat" role="status"></p>
+        <p class="souris">Glisse sur le maillot pour le tourner.</p>
+        <div class="choix"><button class="bouton noir" id="fichePrecedent">Précédent</button><button class="bouton rouge" id="ficheSuivant">Joueur suivant</button></div>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- Les fenêtres de l'admin. -->
   <dialog class="tiroir" id="fenetreJoueur">
     <form id="formJoueur">
       <h2 id="titreJoueur"></h2>
@@ -192,7 +304,7 @@
   <dialog class="tiroir" id="fenetreCotisation">
     <form id="formCotisation">
       <h2>Nouvelle cotisation</h2>
-      <label>Numéro du compte (le joueur le voit dans « Mes cotisations ») <input name="joueurId" type="number" min="1" required></label>
+      <label>Joueur <select name="joueurId" id="comptesPossibles" required></select></label>
       <label>Mois <input name="mois" type="month" placeholder="2027-02" required></label>
       <label>Montant (MAD) <input name="montant" type="number" min="1" value="1000" required></label>
       <p class="erreur" role="alert"></p>
@@ -209,7 +321,7 @@
 
   <!-- Le modèle d'une carte de joueur. app.js le copie pour chaque joueur. -->
   <template id="modeleCarte">
-    <article class="carte">
+    <button class="carte">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <path class="tissu" d="M44 14Q60 22 76 14L98 24 112 50 95 58 91 50V114H29V50L25 58 8 50 22 24Z"/>
         <path fill="#111514" stroke="#fff" stroke-width="1.6" d="M29 90L41 76 50 84 62 66 72 80 80 73 91 88V114H29Z"/>
@@ -217,9 +329,10 @@
         <text class="dos" x="60" y="37"></text><text class="chiffre" x="60" y="80"></text>
       </svg>
       <strong class="numero"></strong>
-      <h2 class="nom"></h2>
+      <span class="nom"></span>
       <span class="poste"></span>
-    </article>
+      <span class="voir">Voir en 3D</span>
+    </button>
   </template>
 
   <p id="annonce" role="status"></p>
