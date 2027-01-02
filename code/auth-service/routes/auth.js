@@ -1,14 +1,18 @@
-// routes/auth.js — inscription et connexion.
+// routes/auth.js — inscription, connexion et liste des comptes.
 
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const router = express.Router();
 const db = require('../data/comptes');
+const { verifierToken, verifierRole } = require('../verifierToken');
 
 // SECRET : la clé qui signe les tokens. La même dans les 3 services.
 const SECRET = process.env.JWT_SECRET || 'secret-dev-academie';
 const ROLES = ['admin', 'joueur'];
+
+// Le mot de passe, même haché, ne sort jamais du service : on renvoie seulement ces 4 champs.
+const sansMotDePasse = ({ id, nom, email, role }) => ({ id, nom, email, role });
 
 // POST /register — créer un compte.
 // Le client envoie { nom, email, motDePasse, role }.
@@ -35,8 +39,8 @@ router.post('/register', async (req, res) => {
   }
   const compte = { id: db.prochainId++, nom: nom.trim(), email: emailPropre, motDePasse: motDePasseHache, role };
   db.comptes.push(compte);
-  // 201 (Created). On renvoie le compte SANS le mot de passe, même haché.
-  res.status(201).json({ id: compte.id, nom: compte.nom, email: compte.email, role: compte.role });
+  // 201 (Created).
+  res.status(201).json(sansMotDePasse(compte));
 });
 
 // POST /login — se connecter et recevoir un token JWT.
@@ -54,8 +58,13 @@ router.post('/login', async (req, res) => {
   }
   // jwt.sign crée le token. Il contient l'identité et le rôle, et expire après 1 heure.
   // Un JWT est lisible par tout le monde : on n'y met jamais le mot de passe.
-  const token = jwt.sign({ id: compte.id, nom: compte.nom, email: compte.email, role: compte.role }, SECRET, { expiresIn: '1h' });
+  const token = jwt.sign(sansMotDePasse(compte), SECRET, { expiresIn: '1h' });
   res.json({ token });
+});
+
+// GET /comptes — le tableau des comptes. Pour l'admin seulement : il contient les emails.
+router.get('/comptes', verifierToken, verifierRole('admin'), (req, res) => {
+  res.json(db.comptes.map(sansMotDePasse));
 });
 
 module.exports = router;

@@ -23,13 +23,15 @@ node server.js
 | GET | / | Affiche le site du club (dossier `public/`) |
 | POST | /register | Crée un compte (rôle `admin` ou `joueur`) |
 | POST | /login | Se connecte, renvoie un token JWT valable 1 heure |
+| GET | /comptes | Liste des comptes, sans les mots de passe. Admin seulement, avec le header `Authorization: Bearer <token>` |
 
 ## Codes d'erreur
 
 | Code | Quand |
 | --- | --- |
 | 400 | Champ manquant, email invalide ou rôle inconnu |
-| 401 | Email ou mot de passe incorrect |
+| 401 | Email ou mot de passe incorrect, ou token absent, faux ou expiré |
+| 403 | Le rôle n'est pas admin |
 | 409 | Email déjà utilisé |
 
 ## Tester

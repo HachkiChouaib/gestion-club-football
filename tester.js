@@ -38,6 +38,11 @@ function verifie(titre, condition) {
   await appel('mauvais mot de passe', 401, 'POST', AUTH + '/login', { corps: { email, motDePasse: 'faux' } });
   const admin = (await appel('connexion admin', 200, 'POST', AUTH + '/login', { corps: { email: 'admin@academie.ma', motDePasse: 'admin123' } })).token;
   const joueur = (await appel('connexion joueur', 200, 'POST', AUTH + '/login', { corps: { email: 'karim@academie.ma', motDePasse: 'joueur123' } })).token;
+  await appel('comptes sans token', 401, 'GET', AUTH + '/comptes');
+  await appel('un joueur ne voit pas les comptes', 403, 'GET', AUTH + '/comptes', { token: joueur });
+  const comptes = await appel('l\'admin voit les comptes', 200, 'GET', AUTH + '/comptes', { token: admin });
+  verifie('le compte créé est dans le tableau', comptes.some(c => c.id === compte.id && c.email === email));
+  verifie('aucun mot de passe dans la liste', comptes.every(c => !('motDePasse' in c)));
 
   console.log('\n--- equipe-service (3002)');
   await appel('sans token', 401, 'GET', EQUIPE + '/joueurs');

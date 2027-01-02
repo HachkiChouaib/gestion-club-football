@@ -89,6 +89,32 @@
               }
             }
           ]
+        },
+        {
+          "name": "Liste des comptes (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "http://localhost:3001/comptes"
+          }
+        },
+        {
+          "name": "Un joueur demande les comptes : 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenJoueur}}"
+              }
+            ],
+            "url": "http://localhost:3001/comptes"
+          }
         }
       ]
     },
