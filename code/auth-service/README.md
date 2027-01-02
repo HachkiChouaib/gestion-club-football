@@ -20,6 +20,7 @@ node server.js
 
 | Méthode | URL | Ce que ça fait |
 | --- | --- | --- |
+| GET | / | Affiche la page d'accueil du projet |
 | POST | /register | Crée un compte (rôle `admin` ou `joueur`) |
 | POST | /login | Se connecte, renvoie un token JWT valable 1 heure |
 

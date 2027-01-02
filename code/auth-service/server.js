@@ -13,9 +13,9 @@ const authRoutes = require('./routes/auth');
 // Les routes sont montées à la racine : POST /register et POST /login.
 app.use('/', authRoutes);
 
-// Route de test : prouve que le serveur répond.
+// Page d'accueil : présente les 3 services, et prouve que le serveur répond.
 app.get('/', (req, res) => {
-  res.send('auth-service OK');
+  res.send(require('./accueil'));
 });
 
 // 404 : aucune route n'a répondu (URL inconnue). Placé après toutes les routes.

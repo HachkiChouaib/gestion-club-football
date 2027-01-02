@@ -102,7 +102,7 @@ kubectl delete -f k8s/
 
 Le projet est hébergé dans le cloud avec Vercel : https://academie-fc-lions.vercel.app
 
-C'est une API, sans pages web : il faut la tester avec Postman ou curl, avec les mêmes routes. Les 3 services sont derrière la même adresse. Les données sont en mémoire et peuvent repartir à zéro à tout moment.
+La page d'accueil présente les routes. Le reste est une API : il faut la tester avec Postman ou curl. Les 3 services sont derrière la même adresse. Les données sont en mémoire et peuvent repartir à zéro à tout moment.
 
 ## Comptes de démonstration
 
