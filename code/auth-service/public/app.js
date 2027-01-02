@@ -536,16 +536,6 @@ for (const oeil of document.querySelectorAll('.oeil')) {
   champ.form.addEventListener('reset', () => montrer(false)); // le formulaire est vidé : on recache
 }
 
-// Les comptes de démonstration : ils remplissent le formulaire, puis l'envoient.
-function essayer(email, motDePasse) {
-  const form = el('formConnexion');
-  form.elements.email.value = email;
-  form.elements.motDePasse.value = motDePasse;
-  form.requestSubmit();
-}
-el('essaiAdmin').onclick = () => essayer('admin@academie.ma', 'admin123');
-el('essaiJoueur').onclick = () => essayer('karim@academie.ma', 'joueur123');
-
 el('deconnexion').onclick = fermerSession;
 el('nouveauJoueur').onclick = () => ouvrirJoueur();
 el('nouvelleEquipe').onclick = () => ouvrirEquipe();

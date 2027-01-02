@@ -63,7 +63,7 @@ node code/equipe-service/server.js
 node code/paiement-service/server.js
 ```
 
-Puis ouvrir http://localhost:3001 dans le navigateur. Sur l'écran de connexion, deux boutons permettent d'entrer comme admin ou comme joueur.
+Puis ouvrir http://localhost:3001 dans le navigateur. Les comptes pour se connecter sont plus bas.
 
 ## Lancer avec Docker
 

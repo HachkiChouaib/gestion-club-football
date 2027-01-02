@@ -119,8 +119,6 @@ form { display: grid; gap: 18px; }
 .oeil svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .oeil[aria-pressed=false] .trait { display: none; }
 .oubli { color: var(--gris); font-size: 15px; }
-.essai { display: flex; flex-wrap: wrap; gap: 10px; }
-.essai span { width: 100%; color: var(--gris); font-size: 15px; }
 
 /* 3. Effectif */
 .bloc.ligne { padding: 14px 20px; }
